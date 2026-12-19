@@ -37,10 +37,11 @@ export const documentsApi = {
   remove: (id: number) => api.delete(`/documents/${id}`),
   reread: (id: number) => api.post(`/documents/${id}/reread`),
   retry: (id: number) => api.post(`/documents/${id}/retry`),
-  ingest: (files: File[]) => {
+  /** One request; images in it become the pages of one document. `onProgress` gets the bytes sent. */
+  ingest: (files: File[], onProgress?: (sentBytes: number) => void) => {
     const form = new FormData()
     for (const file of files) form.append('file', file, file.name)
-    return api.post<IngestResult>('/ingest', form)
+    return api.upload<IngestResult>('/ingest', form, { onProgress })
   },
 }
 

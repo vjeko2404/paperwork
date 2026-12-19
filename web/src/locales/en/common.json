@@ -25,6 +25,8 @@
     "zoneHint": "Drop PDFs or photos here, or click to choose",
     "dropTitle": "Drop to add",
     "dropHint": "Each PDF becomes one document. Photos dropped together become the pages of one document.",
+    "progress": "Uploading {{current}} of {{total}}",
+    "keepOpen": "Keep this tab open until it is done.",
     "added_one": "{{count}} document added. It is being read now.",
     "added_few": "{{count}} documents added. They are being read now.",
     "added_other": "{{count}} documents added. They are being read now.",
@@ -33,7 +35,10 @@
     "duplicates_other": "{{count}} documents were already here and were skipped.",
     "skipped_one": "{{count}} file was left out: only PDF, JPEG and PNG can be read.",
     "skipped_few": "{{count}} files were left out: only PDF, JPEG and PNG can be read.",
-    "skipped_other": "{{count}} files were left out: only PDF, JPEG and PNG can be read."
+    "skipped_other": "{{count}} files were left out: only PDF, JPEG and PNG can be read.",
+    "failed_one": "{{count}} file could not be uploaded: {{reason}}",
+    "failed_few": "{{count}} files could not be uploaded: {{reason}}",
+    "failed_other": "{{count}} files could not be uploaded: {{reason}}"
   },
   "doc": {
     "file": "File",
@@ -105,6 +110,7 @@
     "not_found": "That could not be found. It may have been deleted.",
     "duplicate_name": "That name is already in use.",
     "unsupported_file": "Only PDFs and photos can be added.",
+    "too_large": "That file is too large to upload.",
     "no_api_key": "No API key is set on the server, so documents cannot be read yet.",
     "bad_request": "That request was not valid.",
     "network": "The server cannot be reached. Check your connection.",

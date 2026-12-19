@@ -25,6 +25,8 @@
     "zoneHint": "PDFs oder Fotos hierher ziehen oder klicken und auswählen",
     "dropTitle": "Zum Hinzufügen loslassen",
     "dropHint": "Jede PDF wird ein eigenes Dokument. Fotos, die du zusammen ablegst, werden die Seiten eines Dokuments.",
+    "progress": "Lade {{current}} von {{total}} hoch",
+    "keepOpen": "Diesen Tab geöffnet lassen, bis alles hochgeladen ist.",
     "added_one": "{{count}} Dokument hinzugefügt. Es wird gerade gelesen.",
     "added_few": "{{count}} Dokumente hinzugefügt. Sie werden gerade gelesen.",
     "added_other": "{{count}} Dokumente hinzugefügt. Sie werden gerade gelesen.",
@@ -33,7 +35,10 @@
     "duplicates_other": "{{count}} Dokumente waren schon vorhanden und wurden übersprungen.",
     "skipped_one": "{{count}} Datei wurde ausgelassen: Gelesen werden nur PDF, JPEG und PNG.",
     "skipped_few": "{{count}} Dateien wurden ausgelassen: Gelesen werden nur PDF, JPEG und PNG.",
-    "skipped_other": "{{count}} Dateien wurden ausgelassen: Gelesen werden nur PDF, JPEG und PNG."
+    "skipped_other": "{{count}} Dateien wurden ausgelassen: Gelesen werden nur PDF, JPEG und PNG.",
+    "failed_one": "{{count}} Datei konnte nicht hochgeladen werden: {{reason}}",
+    "failed_few": "{{count}} Dateien konnten nicht hochgeladen werden: {{reason}}",
+    "failed_other": "{{count}} Dateien konnten nicht hochgeladen werden: {{reason}}"
   },
   "doc": {
     "file": "Ablegen",
@@ -105,6 +110,7 @@
     "not_found": "Das wurde nicht gefunden. Vielleicht wurde es gelöscht.",
     "duplicate_name": "Diesen Namen gibt es schon.",
     "unsupported_file": "Nur PDFs und Fotos können hinzugefügt werden.",
+    "too_large": "Diese Datei ist zu groß zum Hochladen.",
     "no_api_key": "Auf dem Server ist kein API-Schlüssel hinterlegt, deshalb können Dokumente noch nicht gelesen werden.",
     "bad_request": "Diese Anfrage war ungültig.",
     "network": "Der Server ist nicht erreichbar. Prüfe deine Verbindung.",

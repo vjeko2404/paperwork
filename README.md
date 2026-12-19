@@ -49,7 +49,9 @@ the reason and can be retried once the key is there.
 
 - **Browser:** drop PDFs or photos anywhere on the page, or click *Add documents*. Each PDF is
   one document. Photos added together become the pages of one document. JPEG, PNG, HEIC, WebP
-  and TIFF work.
+  and TIFF work. Add as many at once as you like: the browser sends them one document at a
+  time and shows how far along it is, each one is read as soon as it has arrived, and if the
+  connection drops, *Try again* sends only what is still missing. Keep the tab open meanwhile.
 - **iPhone:** an iOS Shortcut sends the scan to `POST /api/ingest` (multipart field `file`,
   header `Authorization: Bearer <token>`). A phone token can add documents and nothing else, so
   a lost phone cannot read the archive.

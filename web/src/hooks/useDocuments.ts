@@ -79,11 +79,3 @@ export function useReprocess(kind: 'reread' | 'retry') {
     },
   })
 }
-
-export function useIngest() {
-  const qc = useQueryClient()
-  return useMutation({
-    mutationFn: (files: File[]) => documentsApi.ingest(files),
-    onSuccess: () => invalidateDocuments(qc),
-  })
-}

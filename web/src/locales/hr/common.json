@@ -25,6 +25,8 @@
     "zoneHint": "Dovuci PDF-ove ili fotografije ovamo ili klikni za odabir",
     "dropTitle": "Ispusti za dodavanje",
     "dropHint": "Svaki PDF postaje zaseban dokument. Fotografije ispuštene zajedno postaju stranice jednog dokumenta.",
+    "progress": "Prijenos {{current}} od {{total}}",
+    "keepOpen": "Ostavite ovu karticu otvorenom dok prijenos ne završi.",
     "added_one": "{{count}} dokument je dodan. Upravo se čita.",
     "added_few": "{{count}} dokumenta su dodana. Upravo se čitaju.",
     "added_other": "{{count}} dokumenata je dodano. Upravo se čitaju.",
@@ -33,7 +35,10 @@
     "duplicates_other": "{{count}} dokumenata već postoji i preskočeno je.",
     "skipped_one": "{{count}} datoteka je izostavljena: čitaju se samo PDF, JPEG i PNG.",
     "skipped_few": "{{count}} datoteke su izostavljene: čitaju se samo PDF, JPEG i PNG.",
-    "skipped_other": "{{count}} datoteka je izostavljeno: čitaju se samo PDF, JPEG i PNG."
+    "skipped_other": "{{count}} datoteka je izostavljeno: čitaju se samo PDF, JPEG i PNG.",
+    "failed_one": "{{count}} datoteka nije prenesena: {{reason}}",
+    "failed_few": "{{count}} datoteke nisu prenesene: {{reason}}",
+    "failed_other": "{{count}} datoteka nije preneseno: {{reason}}"
   },
   "doc": {
     "file": "Arhiviraj",
@@ -105,6 +110,7 @@
     "not_found": "To nije pronađeno. Možda je obrisano.",
     "duplicate_name": "Taj naziv već postoji.",
     "unsupported_file": "Mogu se dodati samo PDF-ovi i fotografije.",
+    "too_large": "Ta je datoteka prevelika za prijenos.",
     "no_api_key": "Na poslužitelju nije postavljen API ključ pa se dokumenti još ne mogu čitati.",
     "bad_request": "Zahtjev nije bio ispravan.",
     "network": "Poslužitelj nije dostupan. Provjeri vezu.",

@@ -83,7 +83,7 @@ function Rail() {
 function TabBar() {
   const { t } = useTranslation()
   const destinations = useDestinations().filter((d) => !d.railOnly)
-  const { pick, uploading } = useUpload()
+  const { pick, progress } = useUpload()
   return (
     <nav
       aria-label={t('common:nav.label')}
@@ -120,13 +120,14 @@ function TabBar() {
         <button
           type="button"
           onClick={pick}
-          disabled={uploading}
-          aria-busy={uploading || undefined}
-          aria-label={t('common:upload.add')}
-          className="flex min-h-11 w-full flex-col items-center justify-center rounded-xl bg-accent text-xs font-semibold text-on-accent disabled:opacity-60"
+          aria-busy={progress !== null || undefined}
+          aria-label={
+            progress ? t('common:upload.progress', { current: progress.file, total: progress.files }) : t('common:upload.add')
+          }
+          className="tabular flex min-h-11 w-full flex-col items-center justify-center rounded-xl bg-accent text-xs font-semibold text-on-accent"
         >
-          {uploading ? <Spinner className="size-5" /> : <Plus aria-hidden className="size-5" strokeWidth={2.25} />}
-          {t('common:upload.addShort')}
+          {progress ? <Spinner className="size-5" /> : <Plus aria-hidden className="size-5" strokeWidth={2.25} />}
+          {progress ? `${progress.file}/${progress.files}` : t('common:upload.addShort')}
         </button>
       </div>
     </nav>

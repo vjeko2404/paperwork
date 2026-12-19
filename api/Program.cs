@@ -67,6 +67,8 @@ app.Use(async (http, next) =>
         var (status, code, message) = e switch
         {
             ApiException api => (api.Status, api.Code, api.Message),
+            BadHttpRequestException { StatusCode: 413 } => (413, "too_large", "The upload is larger than the server accepts"),
+            InvalidDataException when http.Request.HasFormContentType => (413, "too_large", "The upload is larger than the server accepts"),
             BadHttpRequestException bad => (bad.StatusCode, "bad_request", "The request could not be understood"),
             _ => (500, "server_error", "Something went wrong on the server"),
         };
