@@ -3,6 +3,7 @@ using Paperwork.Auth;
 using Paperwork.Data;
 using Paperwork.Pipeline;
 using Paperwork.Reading;
+using Paperwork.Status;
 
 namespace Paperwork.Endpoints;
 
@@ -38,15 +39,15 @@ public static class DocumentEndpoints
             return new { items = items.Select(d => d.ToSummary()), total };
         });
 
-        g.MapGet("/{id:long}", async (long id, DocumentStore docs) => await Detail(docs, id));
+        g.MapGet("/{id:long}", async (long id, DocumentStore docs, UsageStore usage) => await Detail(docs, usage, id));
 
-        g.MapPatch("/{id:long}", async (long id, JsonElement body, DocumentStore docs, CatalogStore catalog) =>
+        g.MapPatch("/{id:long}", async (long id, JsonElement body, DocumentStore docs, CatalogStore catalog, UsageStore usage) =>
         {
             if (body.ValueKind != JsonValueKind.Object)
                 throw ApiException.Bad("Expected a JSON object");
             if (!await docs.Patch(id, body, catalog))
                 throw ApiException.NotFound();
-            return await Detail(docs, id);
+            return await Detail(docs, usage, id);
         });
 
         g.MapPost("/state", async (StateBody body, DocumentStore docs) =>
@@ -57,11 +58,13 @@ public static class DocumentEndpoints
             return Results.NoContent();
         });
 
-        g.MapDelete("/{id:long}", async (long id, DocumentStore docs, AppOptions opt) =>
+        g.MapDelete("/{id:long}", async (long id, DocumentStore docs, AppOptions opt, ActivityLog activity) =>
         {
-            if (!await docs.Delete(id))
+            var d = await docs.Get(id);
+            if (d is null || !await docs.Delete(id))
                 throw ApiException.NotFound();
             try { Directory.Delete(opt.DocDir(id), true); } catch (IOException) { }
+            activity.Info("deleted", id, d.Title ?? d.OriginalName);
             return Results.NoContent();
         });
 
@@ -84,10 +87,10 @@ public static class DocumentEndpoints
         g.MapGet("/{id:long}/pages/{n:int}/thumb", (long id, int n, AppOptions opt, HttpResponse res) => Image(opt.ThumbPath(id, n), res));
     }
 
-    private static async Task<DocumentDetail> Detail(DocumentStore docs, long id)
+    private static async Task<DocumentDetail> Detail(DocumentStore docs, UsageStore usage, long id)
     {
         var d = await docs.Get(id) ?? throw ApiException.NotFound();
-        return d.ToDetail(await docs.Pages(id));
+        return d.ToDetail(await docs.Pages(id), await usage.DocumentEur(id));
     }
 
     private static async Task<IResult> Requeue(long id, string readWith, DocumentStore docs, ReadQueue queue, OpenRouter llm)

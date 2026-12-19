@@ -61,7 +61,7 @@ public record DocumentDetail(
     string? AmountDirection, string? DueDate, string? Action, string? Summary, int PageCount,
     IReadOnlyList<Flag> Flags, string CreatedAt, string? Snippet,
     string? Recipient, string? Language, string? AmountLabel, IReadOnlyList<Reference> References, string? Notes,
-    string? ReadMode, string? ReadModel, string? ReadAt, double? CostUsd, IReadOnlyList<PageDto> Pages);
+    string? ReadMode, string? ReadModel, string? ReadAt, double? CostUsd, double? CostEur, IReadOnlyList<PageDto> Pages);
 
 public static class DocMapping
 {
@@ -104,7 +104,7 @@ public static class DocMapping
         d.DocumentDate, d.Amount, d.Currency, d.AmountDirection, d.DueDate, d.Action, d.Summary, d.PageCount,
         Flags(d), d.CreatedAt, d.Snippet);
 
-    public static DocumentDetail ToDetail(this DocRow d, IReadOnlyList<PageDto> pages)
+    public static DocumentDetail ToDetail(this DocRow d, IReadOnlyList<PageDto> pages, double? costEur)
     {
         var s = d.ToSummary();
         return new(
@@ -112,7 +112,7 @@ public static class DocMapping
             s.DocumentDate, s.Amount, s.Currency, s.AmountDirection, s.DueDate, s.Action, s.Summary, s.PageCount,
             s.Flags, s.CreatedAt, s.Snippet,
             d.Recipient, d.Language, d.AmountLabel, ParseList<Reference>(d.ReferencesJson), d.Notes,
-            d.ReadMode, d.ReadModel, d.ReadAt, d.CostUsd, pages);
+            d.ReadMode, d.ReadModel, d.ReadAt, d.CostUsd, d.CostUsd is null ? null : costEur, pages);
     }
 }
 

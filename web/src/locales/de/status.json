@@ -1,0 +1,103 @@
+{
+  "title": "Status",
+  "tabs": {
+    "overview": "Übersicht",
+    "log": "Protokoll"
+  },
+  "pages_one": "{{count}} Seite",
+  "pages_few": "{{count}} Seiten",
+  "pages_other": "{{count}} Seiten",
+  "costs": {
+    "title": "Lesekosten",
+    "description": "Was das Lesen Ihrer Dokumente bisher gekostet hat. OpenRouter rechnet in US-Dollar ab; die Eurobeträge folgen dem Kurs der Europäischen Zentralbank vom Tag, an dem das jeweilige Dokument gelesen wurde.",
+    "thisMonth": "Dieser Monat",
+    "lastMonth": "Letzter Monat",
+    "thisYear": "Dieses Jahr",
+    "allTime": "Insgesamt",
+    "perPage": "{{cost}} pro Seite",
+    "empty": "Noch wurde nichts gelesen. Mit dem ersten Dokument erscheinen hier die Kosten.",
+    "balance": "Restguthaben bei OpenRouter",
+    "balanceUsed": "{{used}} von {{purchased}} verbraucht",
+    "balanceHint": "Das ist das gesamte Konto hinter Ihrem API-Schlüssel, nicht nur Paperwork.",
+    "byMonth": "Nach Monat",
+    "chartLabel": "Lesekosten pro Monat in den letzten zwölf Monaten",
+    "month": "Monat",
+    "byModel": "Nach Modell",
+    "model": "Modell",
+    "pages": "Seiten",
+    "cost": "Kosten",
+    "costPerPage": "Pro Seite",
+    "unknownModel": "Unbekanntes Modell",
+    "rate": "1 € = {{rate}} (EZB-Referenzkurs vom {{date}})",
+    "noRate": "Es liegt noch kein Wechselkurs vor, deshalb stehen die Beträge in US-Dollar."
+  },
+  "storage": {
+    "title": "Speicher",
+    "description": "Wie viel Platz das Archiv auf der Festplatte des Servers belegt.",
+    "used": "Von Paperwork belegt",
+    "free": "{{free}} frei von {{total}} auf diesem Laufwerk",
+    "barLabel": "Wie sich der Platz verteilt",
+    "parts": {
+      "originals": "Original-PDFs",
+      "pageImages": "Seitenbilder",
+      "thumbnails": "Vorschaubilder",
+      "database": "Datenbank und Suchindex",
+      "other": "Sonstiges"
+    },
+    "largest": "Größte Dokumente"
+  },
+  "documents": {
+    "title": "Dokumente",
+    "description": "Wie viel im Archiv liegt und wie es hineingekommen ist.",
+    "count": "Dokumente",
+    "pages": "Seiten",
+    "text": "Aus dem Text im PDF gelesen",
+    "vision": "Aus Seitenbildern gelesen",
+    "phone": "Vom Handy gesendet",
+    "waiting": "Warten auf das Lesen",
+    "failed": "Nicht lesbar"
+  },
+  "log": {
+    "filter": "Anzeigen",
+    "all": "Alles",
+    "problems": "Nur Probleme",
+    "empty": "Noch ist nichts passiert.",
+    "emptyProblems": "Keine Probleme verzeichnet.",
+    "older": "Ältere anzeigen",
+    "levels": {
+      "info": "Information",
+      "warn": "Warnung",
+      "error": "Fehler"
+    },
+    "source": {
+      "upload": "im Browser hochgeladen",
+      "phone": "vom Handy gesendet"
+    },
+    "mode": {
+      "text": "dem Text im PDF",
+      "vision": "den Seitenbildern"
+    },
+    "events": {
+      "received": "Dokument hinzugefügt ({{source}})",
+      "duplicate": "Erneut gesendet und übersprungen, es war schon vorhanden ({{source}})",
+      "read_one": "Von {{model}} aus {{mode}} gelesen: {{count}} Seite, {{seconds}} s, {{cost}}",
+      "read_few": "Von {{model}} aus {{mode}} gelesen: {{count}} Seiten, {{seconds}} s, {{cost}}",
+      "read_other": "Von {{model}} aus {{mode}} gelesen: {{count}} Seiten, {{seconds}} s, {{cost}}",
+      "reread_one": "Von {{model}} erneut gelesen: {{count}} Seite, {{seconds}} s, {{cost}}",
+      "reread_few": "Von {{model}} erneut gelesen: {{count}} Seiten, {{seconds}} s, {{cost}}",
+      "reread_other": "Von {{model}} erneut gelesen: {{count}} Seiten, {{seconds}} s, {{cost}}",
+      "read_failed": "Konnte nicht gelesen werden: {{message}}",
+      "model_retry": "{{model}} hat nicht richtig geantwortet, neuer Versuch: {{message}}",
+      "deleted": "Dokument gelöscht",
+      "signed_in": "Angemeldet",
+      "login_failed": "Anmeldeversuch mit falschem Passwort",
+      "token_created": "Token „{{name}}“ erstellt",
+      "token_removed": "Token „{{name}}“ widerrufen",
+      "reading_model_changed": "Lesemodell geändert auf {{model}}",
+      "reread_model_changed": "Modell für erneutes Lesen geändert auf {{model}}",
+      "started": "Paperwork gestartet",
+      "server_error": "Serverfehler bei {{path}}: {{message}}",
+      "rate_failed": "Der Euro-Wechselkurs konnte nicht aktualisiert werden: {{message}}"
+    }
+  }
+}

@@ -1,5 +1,6 @@
 using Paperwork.Data;
 using Paperwork.Reading;
+using Paperwork.Status;
 
 namespace Paperwork.Pipeline;
 
@@ -7,7 +8,7 @@ namespace Paperwork.Pipeline;
 /// others: it is marked failed with a reason and can be retried from the app.</summary>
 public class Worker(
     ReadQueue queue, AppOptions opt, DocumentStore docs, CatalogStore catalog, SettingsStore settings,
-    Reader reader, OpenRouter llm, ILogger<Worker> log) : BackgroundService
+    Reader reader, OpenRouter llm, UsageStore usage, ActivityLog activity, ILogger<Worker> log) : BackgroundService
 {
     private const int Parallel = 3;
 
@@ -40,7 +41,9 @@ public class Worker(
                         log.LogError(e, "Document {Id} failed", id);
                     else
                         log.LogWarning("Document {Id} failed: {Message}", id, e.Message);
-                    await docs.SetStatus(id, "failed", known ? e.Message : "Unexpected error: " + e.Message);
+                    var message = known ? e.Message : "Unexpected error: " + e.Message;
+                    await docs.SetStatus(id, "failed", message);
+                    activity.Error("read_failed", id, (await docs.Get(id))?.OriginalName, new { message });
                 }
             });
     }
@@ -51,6 +54,7 @@ public class Worker(
         if (doc is null || doc.Status != "queued")
             return; // deleted meanwhile, or queued twice
         await docs.SetStatus(id, "processing");
+        var started = DateTime.UtcNow;
 
         var dir = opt.DocDir(id);
         var pdf = opt.PdfPath(id);
@@ -82,9 +86,10 @@ public class Worker(
         var fromText = !reread && TextLayer.IsUsable(texts);
         if (!fromText && pageCount > MaxPagesFromImages)
             throw new ReadingException($"{pageCount} pages is more than the {MaxPagesFromImages} that are read from images; split the document");
+        var job = new ReadJob(id, reread ? "reread" : "reading");
         var reading = fromText
-            ? await reader.FromText(model, texts, context, ct)
-            : await reader.FromImages(model, Enumerable.Range(1, pageCount).Select(n => opt.PagePath(id, n)).ToList(), context, ct);
+            ? await reader.FromText(job, model, texts, context, ct)
+            : await reader.FromImages(job, model, Enumerable.Range(1, pageCount).Select(n => opt.PagePath(id, n)).ToList(), context, ct);
 
         var d = reading.Described;
         long? correspondentId = null;
@@ -102,6 +107,11 @@ public class Worker(
             d.Amount, d.Currency, d.AmountLabel, d.AmountDirection, d.DueDate, d.Action, d.Summary,
             d.References, Checks.Run(reading.Mode, reading.Pages, isNew)));
         log.LogInformation("Document {Id} read ({Mode}, {Pages} pages, {Model}, ${Cost:0.0000})", id, reading.Mode, pageCount, model, reading.Cost);
+        activity.Info(reread ? "reread" : "read", id, d.Title ?? doc.OriginalName, new
+        {
+            model, mode = reading.Mode, pages = pageCount, costUsd = reading.Cost, costEur = usage.ToEur(reading.Cost),
+            seconds = Math.Round((DateTime.UtcNow - started).TotalSeconds),
+        });
     }
 
     /// <summary>Photos become one PDF: straightened, sized for reading, one per page.</summary>

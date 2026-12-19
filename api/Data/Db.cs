@@ -28,7 +28,16 @@ public class Db
     {
         using var c = Open();
         c.Execute("PRAGMA journal_mode=WAL;");
+        var hadUsage = c.ExecuteScalar<int>("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'usage'") > 0;
         c.Execute(Schema);
+        // Archives older than the usage table only know one sum per document; carry those over once.
+        if (!hadUsage)
+            c.Execute(
+                """
+                INSERT INTO usage (at, document_id, purpose, mode, model, pages, cost_usd)
+                SELECT COALESCE(read_at, updated_at), id, 'reading', COALESCE(read_mode, 'vision'), COALESCE(read_model, ''), page_count, cost_usd
+                FROM documents WHERE cost_usd > 0
+                """);
     }
 
     private const string Schema = """
@@ -112,6 +121,33 @@ public class Db
             n           INTEGER NOT NULL,
             markdown    TEXT NOT NULL,
             PRIMARY KEY (document_id, n)
+        );
+        -- Every paid model request, kept for good: a document can be read again or deleted, the
+        -- money was spent all the same. usd_per_eur is the exchange rate known at that moment.
+        CREATE TABLE IF NOT EXISTS usage (
+            id            INTEGER PRIMARY KEY AUTOINCREMENT,
+            at            TEXT NOT NULL,
+            document_id   INTEGER,                        -- no foreign key: outlives the document
+            purpose       TEXT NOT NULL,                  -- reading | reread
+            mode          TEXT NOT NULL,                  -- text | vision
+            model         TEXT NOT NULL,
+            pages         INTEGER NOT NULL DEFAULT 0,
+            input_tokens  INTEGER NOT NULL DEFAULT 0,
+            output_tokens INTEGER NOT NULL DEFAULT 0,
+            cost_usd      REAL NOT NULL DEFAULT 0,
+            usd_per_eur   REAL
+        );
+        CREATE INDEX IF NOT EXISTS ix_usage_at ON usage(at);
+        CREATE INDEX IF NOT EXISTS ix_usage_document ON usage(document_id);
+        -- What happened, newest last. event is a code the web app translates; detail is its JSON.
+        CREATE TABLE IF NOT EXISTS log (
+            id          INTEGER PRIMARY KEY AUTOINCREMENT,
+            at          TEXT NOT NULL,
+            level       TEXT NOT NULL,                    -- info | warn | error
+            event       TEXT NOT NULL,
+            document_id INTEGER,
+            subject     TEXT,                             -- the document's name at the time
+            detail      TEXT
         );
         -- rowid = documents.id. Diacritics are folded so "Zupanja" finds "Županja".
         CREATE VIRTUAL TABLE IF NOT EXISTS documents_fts USING fts5(

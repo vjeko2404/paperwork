@@ -71,6 +71,8 @@ export interface DocumentDetail extends DocumentSummary {
   readModel: string | null
   readAt: string | null
   costUsd: number | null
+  /** The same in euros, at the rate of the day it was read; null while no rate is known. */
+  costEur: number | null
   pages: { n: number; markdown: string }[]
 }
 
@@ -186,4 +188,69 @@ export interface CreatedToken {
 export interface AuthState {
   setupNeeded: boolean
   authenticated: boolean
+}
+
+/** Money spent on reading in a stretch of time. `eur` is null while no exchange rate is known. */
+export interface Spend {
+  usd: number
+  eur: number | null
+  pages: number
+  requests: number
+}
+
+export interface Status {
+  documents: {
+    count: number
+    pages: number
+    /** Read from a trusted text layer / from page images. */
+    text: number
+    vision: number
+    phone: number
+    waiting: number
+    failed: number
+  }
+  usage: {
+    /** US dollars per euro, and the day that rate is from. */
+    rate: { usdPerEur: number; date: string } | null
+    thisMonth: Spend
+    lastMonth: Spend
+    thisYear: Spend
+    allTime: Spend
+    /** The last twelve months, oldest first, `month` as `YYYY-MM`. */
+    months: (Spend & { month: string })[]
+    models: (Spend & { model: string })[]
+  }
+  storage: {
+    totalBytes: number
+    originalsBytes: number
+    pageImagesBytes: number
+    thumbnailsBytes: number
+    databaseBytes: number
+    otherBytes: number
+    diskFreeBytes: number | null
+    diskTotalBytes: number | null
+    largest: { id: number; title: string; pages: number; bytes: number }[]
+  }
+}
+
+/** What is left on the OpenRouter account; null when it cannot be asked. */
+export type Balance = { purchasedUsd: number; usedUsd: number; remainingUsd: number; remainingEur: number | null } | null
+
+export type LogLevel = 'info' | 'warn' | 'error'
+
+export interface LogEntry {
+  id: number
+  at: string
+  level: LogLevel
+  /** A code the app turns into a sentence; `detail` carries its facts. */
+  event: string
+  documentId: number | null
+  documentExists: boolean
+  subject: string | null
+  detail: Record<string, unknown> | null
+}
+
+export interface LogPage {
+  items: LogEntry[]
+  hasMore: boolean
 }

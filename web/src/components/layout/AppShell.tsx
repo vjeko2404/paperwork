@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { NavLink, Outlet, useMatch } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { Archive, Inbox, Plus, Settings, type LucideIcon } from 'lucide-react'
+import { Activity, Archive, Inbox, Plus, Settings, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/cn'
 import { Spinner } from '@/components/ui/Spinner'
 import { useFacets } from '@/hooks/useCatalog'
@@ -15,15 +15,18 @@ interface Destination {
   icon: LucideIcon
   label: string
   count?: number
+  /** Not in the phone's tab bar, where every slot is for daily use; the top bar links to it there. */
+  railOnly?: boolean
 }
 
-/** The three places, and nothing else. */
+/** The three everyday places, and Status for the occasional look at costs, disk and the log. */
 function useDestinations(): Destination[] {
   const { t } = useTranslation()
   const { data: facets } = useFacets()
   return [
     { to: '/', icon: Inbox, label: t('common:nav.inbox'), count: facets?.inbox },
     { to: '/archive', icon: Archive, label: t('common:nav.archive') },
+    { to: '/status', icon: Activity, label: t('common:nav.status'), railOnly: true },
     { to: '/settings', icon: Settings, label: t('common:nav.settings') },
   ]
 }
@@ -79,7 +82,7 @@ function Rail() {
 /** Phones: the three places, plus adding as a fourth, filled slot that is always under the thumb. */
 function TabBar() {
   const { t } = useTranslation()
-  const destinations = useDestinations()
+  const destinations = useDestinations().filter((d) => !d.railOnly)
   const { pick, uploading } = useUpload()
   return (
     <nav

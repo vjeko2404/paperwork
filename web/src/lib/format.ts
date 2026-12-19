@@ -54,3 +54,49 @@ export function isPast(iso: string | null | undefined): boolean {
   const todayIso = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`
   return iso.slice(0, 10) < todayIso
 }
+
+/** Small sums keep four decimals (a page costs about a cent), everything else two. */
+export function formatMoney(value: number, currency: 'EUR' | 'USD', digits?: number): string {
+  const d = digits ?? (value !== 0 && Math.abs(value) < 0.1 ? 4 : 2)
+  return new Intl.NumberFormat(locale(), {
+    style: 'currency',
+    currency,
+    currencyDisplay: 'narrowSymbol',
+    minimumFractionDigits: d,
+    maximumFractionDigits: d,
+  }).format(value)
+}
+
+const BYTE_UNITS = ['B', 'KB', 'MB', 'GB', 'TB']
+
+/** `1536` → `1.5 KB`, in steps of 1024 as file managers count. */
+export function formatBytes(bytes: number): string {
+  let value = Math.max(bytes, 0)
+  let unit = 0
+  while (value >= 1024 && unit < BYTE_UNITS.length - 1) {
+    value /= 1024
+    unit++
+  }
+  const digits = unit === 0 || value >= 100 ? 0 : 1
+  return `${new Intl.NumberFormat(locale(), { maximumFractionDigits: digits }).format(value)} ${BYTE_UNITS[unit]}`
+}
+
+export function formatNumber(value: number, maximumFractionDigits = 0): string {
+  return new Intl.NumberFormat(locale(), { maximumFractionDigits }).format(value)
+}
+
+/** `2026-12` → `Dec` (short) or `December 2026` (long), in the UI language. */
+export function formatMonth(month: string, style: 'short' | 'long'): string {
+  const [year, m] = month.split('-').map(Number)
+  const date = new Date(Date.UTC(year, m - 1, 1))
+  return new Intl.DateTimeFormat(
+    locale(),
+    style === 'short' ? { month: 'short', timeZone: 'UTC' } : { month: 'long', year: 'numeric', timeZone: 'UTC' },
+  ).format(date)
+}
+
+/** A part of a whole as a percentage; anything under one percent says so instead of showing 0. */
+export function formatShare(share: number): string {
+  const percent = new Intl.NumberFormat(locale(), { style: 'percent', maximumFractionDigits: 0 })
+  return share > 0 && share < 0.01 ? `<${percent.format(0.01)}` : percent.format(share)
+}

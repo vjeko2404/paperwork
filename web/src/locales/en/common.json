@@ -16,6 +16,7 @@
     "label": "Main",
     "inbox": "Inbox",
     "archive": "Archive",
+    "status": "Status",
     "settings": "Settings"
   },
   "upload": {

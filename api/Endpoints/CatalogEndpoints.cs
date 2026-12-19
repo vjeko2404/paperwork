@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Paperwork.Data;
 using Paperwork.Reading;
+using Paperwork.Status;
 
 namespace Paperwork.Endpoints;
 
@@ -60,7 +61,7 @@ public static class CatalogEndpoints
 
         api.MapGet("/settings", (SettingsStore s, OpenRouter llm) => Settings(s, llm));
 
-        api.MapPatch("/settings", (JsonElement body, SettingsStore s, OpenRouter llm) =>
+        api.MapPatch("/settings", (JsonElement body, SettingsStore s, OpenRouter llm, ActivityLog activity) =>
         {
             if (body.ValueKind != JsonValueKind.Object)
                 throw ApiException.Bad("Expected a JSON object");
@@ -75,6 +76,9 @@ public static class CatalogEndpoints
                     throw ApiException.Bad("A model id is required");
                 if (p.Name == "language" && !SettingsStore.Languages.Contains(value))
                     throw ApiException.Bad("language must be en, de or hr");
+                // A model change explains a later change in cost or quality, so it is worth a line.
+                if (p.Name is "readingModel" or "rereadModel" && s.Get(p.Name) != value)
+                    activity.Info(p.Name == "readingModel" ? "reading_model_changed" : "reread_model_changed", detail: new { model = value });
                 s.Set(p.Name, value);
             }
             return Settings(s, llm);

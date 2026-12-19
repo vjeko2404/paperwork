@@ -1,6 +1,7 @@
 import { api, queryString } from './client'
 import type {
   AuthState,
+  Balance,
   Category,
   CategoryInput,
   Correspondent,
@@ -13,9 +14,11 @@ import type {
   Facets,
   IngestResult,
   IngestToken,
+  LogPage,
   ModelInfo,
   Settings,
   SettingsPatch,
+  Status,
 } from './types'
 
 export const authApi = {
@@ -67,4 +70,11 @@ export const settingsApi = {
   tokens: () => api.get<IngestToken[]>('/tokens'),
   createToken: (name: string) => api.post<CreatedToken>('/tokens', { name }),
   deleteToken: (id: number) => api.delete(`/tokens/${id}`),
+}
+
+export const statusApi = {
+  /** `tz` is this browser's clock in minutes east of UTC, so months are the owner's months. */
+  get: () => api.get<Status>(`/status${queryString({ tz: -new Date().getTimezoneOffset() })}`),
+  balance: () => api.get<Balance>('/status/balance'),
+  log: (q: { before?: number; level?: 'problems'; limit?: number }) => api.get<LogPage>(`/log${queryString(q)}`),
 }

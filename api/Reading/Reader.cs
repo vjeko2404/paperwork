@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Paperwork.Data;
+using Paperwork.Status;
 
 namespace Paperwork.Reading;
 
@@ -17,6 +18,12 @@ public record Described(
     IReadOnlyList<Reference> References, string? Category, string? Action, string? Summary);
 
 public record Reading(string Mode, IReadOnlyList<string> Pages, Described Described, double Cost);
+
+/// <summary>Which document is being read and why ("reading" or "reread"), so each request can be billed to it.</summary>
+public record ReadJob(long DocumentId, string Purpose)
+{
+    public ModelCall Call(string mode, int pages) => new(DocumentId, Purpose, mode, pages);
+}
 
 /// <summary>Turns a document into page text plus a description. Two routes:
 /// "text"   — the PDF carries trustworthy text; the model only describes it (cheap).
@@ -112,18 +119,18 @@ public partial class Reader(OpenRouter llm)
         {MetadataShape}
         """;
 
-    public async Task<Reading> FromText(string model, IReadOnlyList<string> pageTexts, ReadingContext context, CancellationToken ct)
+    public async Task<Reading> FromText(ReadJob job, string model, IReadOnlyList<string> pageTexts, ReadingContext context, CancellationToken ct)
     {
-        var (described, cost) = await Describe(model, pageTexts, context, ct);
+        var (described, cost) = await Describe(job.Call("text", pageTexts.Count), model, pageTexts, context, ct);
         return new Reading("text", pageTexts.Select(TextLayer.AsMarkdown).ToList(), described, cost);
     }
 
-    public async Task<Reading> FromImages(string model, IReadOnlyList<string> pageImages, ReadingContext context, CancellationToken ct)
+    public async Task<Reading> FromImages(ReadJob job, string model, IReadOnlyList<string> pageImages, ReadingContext context, CancellationToken ct)
     {
         if (pageImages.Count <= PagesPerRequest)
         {
             var prompt = $"This document has {pageImages.Count} page(s), shown above in order.\n\n{Describe(context)}";
-            var answer = await llm.Ask(model, VisionSystem, pageImages, prompt, 6000 + 4000 * pageImages.Count, ct);
+            var answer = await llm.Ask(job.Call("vision", pageImages.Count), model, VisionSystem, pageImages, prompt, 6000 + 4000 * pageImages.Count, ct);
             return new Reading("vision", ParsePages(answer.Text, 1, pageImages.Count), ParseMetadata(answer.Text), answer.Cost);
         }
 
@@ -133,15 +140,16 @@ public partial class Reader(OpenRouter llm)
         {
             var batch = pageImages.Skip(start).Take(PagesPerRequest).ToList();
             var prompt = $"These are pages {start + 1} to {start + batch.Count} of a {pageImages.Count}-page document, in order. Number them {start + 1} to {start + batch.Count}.";
-            var answer = await llm.Ask(model, TranscribeSystem, batch, prompt, 4000 + 4000 * batch.Count, ct);
+            var answer = await llm.Ask(job.Call("vision", batch.Count), model, TranscribeSystem, batch, prompt, 4000 + 4000 * batch.Count, ct);
             pages.AddRange(ParsePages(answer.Text, start + 1, batch.Count));
             total += answer.Cost;
         }
-        var (described, cost) = await Describe(model, pages, context, ct);
+        // The pages were already counted with their transcription; describing them adds none.
+        var (described, cost) = await Describe(job.Call("vision", 0), model, pages, context, ct);
         return new Reading("vision", pages, described, total + cost);
     }
 
-    private async Task<(Described, double)> Describe(string model, IReadOnlyList<string> pageTexts, ReadingContext context, CancellationToken ct)
+    private async Task<(Described, double)> Describe(ModelCall call, string model, IReadOnlyList<string> pageTexts, ReadingContext context, CancellationToken ct)
     {
         var sb = new StringBuilder();
         for (var i = 0; i < pageTexts.Count; i++)
@@ -152,7 +160,7 @@ public partial class Reader(OpenRouter llm)
         if (text.Length > head + tail)
             text = text[..head] + "\n\n[… middle of the document left out …]\n\n" + text[^tail..];
 
-        var answer = await llm.Ask(model, TextSystem, [], $"{text}\n{Describe(context)}", 4000, ct);
+        var answer = await llm.Ask(call, model, TextSystem, [], $"{text}\n{Describe(context)}", 4000, ct);
         return (ParseMetadata(answer.Text), answer.Cost);
     }
 

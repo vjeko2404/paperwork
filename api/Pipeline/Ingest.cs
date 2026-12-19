@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Channels;
 using Paperwork.Data;
+using Paperwork.Status;
 
 namespace Paperwork.Pipeline;
 
@@ -18,7 +19,7 @@ public record Ingested(long Id, bool Duplicate);
 
 /// <summary>Takes what was uploaded and makes documents of it: every PDF is one document, and
 /// all images sent together are the pages of one document (that is what a phone scan is).</summary>
-public class IngestService(AppOptions opt, DocumentStore docs, ReadQueue queue)
+public class IngestService(AppOptions opt, DocumentStore docs, ReadQueue queue, ActivityLog activity)
 {
     private static readonly string[] ImageExtensions = [".jpg", ".jpeg", ".png", ".heic", ".heif", ".webp", ".tif", ".tiff", ".bmp", ".gif"];
 
@@ -84,11 +85,16 @@ public class IngestService(AppOptions opt, DocumentStore docs, ReadQueue queue)
     private async Task<Ingested> Store(string sha, string name, string source, Action<string> place)
     {
         if (await docs.FindBySha(sha) is { } existing)
+        {
+            // Worth a line: a scan that "never arrived" is usually one that was already there.
+            activity.Info("duplicate", existing, name, new { source });
             return new Ingested(existing, true);
+        }
         var id = await docs.Insert(sha, name, source);
         var dir = opt.DocDir(id);
         Directory.CreateDirectory(dir);
         place(dir);
+        activity.Info("received", id, name, new { source });
         queue.Enqueue(id);
         return new Ingested(id, false);
     }

@@ -1,7 +1,8 @@
 import { useState } from 'react'
+import { NavLink } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import { CircleUserRound, KeyRound, Languages, LogOut, Monitor, Moon, Sun, type LucideIcon } from 'lucide-react'
+import { Activity, CircleUserRound, KeyRound, Languages, LogOut, Monitor, Moon, Sun, type LucideIcon } from 'lucide-react'
 import type { Language } from '@/api/types'
 import { Menu } from '@/components/ui/Menu'
 import { usePatchSettings } from '@/hooks/useSettings'
@@ -21,7 +22,8 @@ const THEMES: { value: Theme; icon: LucideIcon }[] = [
 
 /**
  * The strip above every screen: language (saved with the archive, applied at once), light or
- * dark (kept per browser) and the account. On phones it also carries the name of the app.
+ * dark (kept per browser) and the account. On phones it also carries the name of the app and
+ * the way to Status, which has no slot in the tab bar there.
  * It is exactly 3rem tall from `md` up; the document view counts on that.
  */
 export function TopBar({ className }: { className?: string }) {
@@ -41,9 +43,22 @@ export function TopBar({ className }: { className?: string }) {
     <header className={cn('border-b border-line pt-[env(safe-area-inset-top)] md:pt-0', className)}>
       <div className="flex h-12 items-center gap-0.5 px-2 md:h-[calc(3rem-1px)] md:px-4">
         <p className="px-2 font-serif text-lg font-semibold tracking-tight md:hidden">{t('common:appName')}</p>
+        <NavLink
+          to="/status"
+          aria-label={t('common:nav.status')}
+          title={t('common:nav.status')}
+          className={({ isActive }) =>
+            cn(
+              'ml-auto inline-flex size-10 items-center justify-center rounded-lg transition-colors md:hidden',
+              isActive ? 'bg-accent-soft text-accent' : 'text-ink-soft hover:bg-sunken hover:text-ink',
+            )
+          }
+        >
+          <Activity aria-hidden className="size-5" strokeWidth={1.75} />
+        </NavLink>
         <Menu
           label={t('common:language')}
-          className="ml-auto"
+          className="md:ml-auto"
           items={LANGUAGES.map((l) => ({
             label: l.label,
             checked: l.code === i18n.language,

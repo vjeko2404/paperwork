@@ -11,6 +11,8 @@ public class AppOptions
     public string? OpenRouterApiKey { get; }
     public string SeedReadingModel { get; }
     public string SeedRereadModel { get; }
+    /// <summary>Where the euro rate comes from; null when the lookup is switched off.</summary>
+    public string? ExchangeRateUrl { get; }
 
     public AppOptions(IConfiguration cfg)
     {
@@ -22,6 +24,8 @@ public class AppOptions
         OpenRouterBaseUrl = (Value("OPENROUTER_BASE_URL") ?? "https://openrouter.ai/api/v1").TrimEnd('/');
         SeedReadingModel = Value("READING_MODEL") ?? "google/gemini-4-hydrogen";
         SeedRereadModel = Value("REREAD_MODEL") ?? "openai/gpt-6.2-sol";
+        var rateUrl = Value("EXCHANGE_RATE_URL") ?? "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml";
+        ExchangeRateUrl = rateUrl.Equals("off", StringComparison.OrdinalIgnoreCase) ? null : rateUrl;
 
         // The key comes from the environment or from a file (a mounted secret); never from the database.
         var key = Value("OPENROUTER_API_KEY");

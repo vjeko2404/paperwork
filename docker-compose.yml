@@ -19,6 +19,8 @@ services:
       # These two only seed the settings on the very first start; afterwards change models in the app.
       READING_MODEL: ${READING_MODEL:-}
       REREAD_MODEL: ${REREAD_MODEL:-}
+      # Euro rate for the Status page: the ECB's daily file by default, "off" for no lookup.
+      EXCHANGE_RATE_URL: ${EXCHANGE_RATE_URL:-}
     volumes:
       - ${DATA_PATH:-./data}:/data
       - ${OPENROUTER_KEY_FILE:-/dev/null}:/run/secrets/openrouter_key:ro

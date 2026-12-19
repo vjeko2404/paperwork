@@ -6,6 +6,7 @@ using Paperwork.Data;
 using Paperwork.Endpoints;
 using Paperwork.Pipeline;
 using Paperwork.Reading;
+using Paperwork.Status;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -24,10 +25,16 @@ builder.Services.AddSingleton<AuthStore>();
 builder.Services.AddSingleton<ReadQueue>();
 builder.Services.AddSingleton<IngestService>();
 builder.Services.AddSingleton<Reader>();
+builder.Services.AddSingleton<ActivityLog>();
+builder.Services.AddSingleton<UsageStore>();
+builder.Services.AddSingleton<Storage>();
+builder.Services.AddSingleton<ExchangeRate>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<ExchangeRate>());
 // A long scan can take the model minutes; the client waits for it.
 builder.Services.AddSingleton(sp => new OpenRouter(
     new HttpClient { Timeout = TimeSpan.FromMinutes(15) },
-    sp.GetRequiredService<AppOptions>(), sp.GetRequiredService<ILogger<OpenRouter>>()));
+    sp.GetRequiredService<AppOptions>(), sp.GetRequiredService<UsageStore>(), sp.GetRequiredService<ActivityLog>(),
+    sp.GetRequiredService<ILogger<OpenRouter>>()));
 builder.Services.AddHostedService<Worker>();
 
 builder.Services.AddAuthentication(AuthHandler.SchemeName)
@@ -43,6 +50,8 @@ var options = app.Services.GetRequiredService<AppOptions>();
 Directory.CreateDirectory(Path.Combine(options.DataDir, "documents"));
 app.Services.GetRequiredService<Db>().Init();
 app.Services.GetRequiredService<SettingsStore>().Seed();
+var activity = app.Services.GetRequiredService<ActivityLog>();
+activity.Info("started");
 if (options.OpenRouterApiKey is null)
     app.Logger.LogWarning("No OpenRouter API key (OPENROUTER_API_KEY or OPENROUTER_API_KEY_FILE): documents are stored but not read");
 
@@ -62,7 +71,10 @@ app.Use(async (http, next) =>
             _ => (500, "server_error", "Something went wrong on the server"),
         };
         if (status == 500)
+        {
             app.Logger.LogError(e, "Request failed: {Path}", http.Request.Path);
+            activity.Error("server_error", detail: new { path = http.Request.Path.Value, message = e.Message });
+        }
         http.Response.Clear();
         http.Response.StatusCode = status;
         await http.Response.WriteAsJsonAsync(new { error = code, message });
@@ -79,6 +91,7 @@ AuthEndpoints.Map(api);
 DocumentEndpoints.Map(api);
 DocumentEndpoints.MapIngest(app);
 CatalogEndpoints.Map(api);
+StatusEndpoints.Map(api);
 api.MapFallback(() => Results.Json(new { error = "not_found", message = "No such route" }, statusCode: 404)).AllowAnonymous();
 
 // The built web app, when there is one (in the container, or after `npm run build`).

@@ -240,3 +240,18 @@
   font-weight: 600;
   white-space: nowrap;
 }
+
+/* Chart colours for parts of a whole (the storage bar). Assigned in this fixed order and checked
+   for colour-blind separation against both surfaces; the dark values are their own steps. */
+:root {
+  --viz-1: #257de0;
+  --viz-2: #f47230;
+  --viz-3: #00b894;
+  --viz-4: #f2a600;
+}
+.dark {
+  --viz-1: #338ced;
+  --viz-2: #e76624;
+  --viz-3: #00a888;
+  --viz-4: #d28e05;
+}

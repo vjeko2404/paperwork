@@ -1,5 +1,6 @@
 using Paperwork.Auth;
 using Paperwork.Data;
+using Paperwork.Status;
 
 namespace Paperwork.Endpoints;
 
@@ -26,11 +27,15 @@ public static class AuthEndpoints
             return Results.NoContent();
         }).AllowAnonymous();
 
-        g.MapPost("/login", (PasswordBody body, HttpContext http, AuthStore auth) =>
+        g.MapPost("/login", (PasswordBody body, HttpContext http, AuthStore auth, ActivityLog activity) =>
         {
             if (auth.SetupNeeded() || !auth.CheckPassword(body.Password ?? ""))
+            {
+                activity.Warn("login_failed");
                 throw new ApiException(401, "invalid_password", "Wrong password");
+            }
             http.Response.Cookies.Append(AuthStore.Cookie, auth.CreateSession(), AuthStore.CookieOptions(http.Request));
+            activity.Info("signed_in");
             return Results.NoContent();
         }).AllowAnonymous();
 
@@ -51,13 +56,20 @@ public static class AuthEndpoints
 
         // Tokens for the iPhone Shortcut. The token itself is shown once, at creation.
         api.MapGet("/tokens", (AuthStore auth) => auth.Tokens());
-        api.MapPost("/tokens", (NameBody body, AuthStore auth) =>
+        api.MapPost("/tokens", (NameBody body, AuthStore auth, ActivityLog activity) =>
         {
             var name = string.IsNullOrWhiteSpace(body.Name) ? "iPhone" : body.Name.Trim();
             var (id, token) = auth.CreateToken(name);
+            activity.Info("token_created", detail: new { name });
             return new { id, name, token };
         });
-        api.MapDelete("/tokens/{id:long}", (long id, AuthStore auth) =>
-            auth.DeleteToken(id) ? Results.NoContent() : throw ApiException.NotFound());
+        api.MapDelete("/tokens/{id:long}", (long id, AuthStore auth, ActivityLog activity) =>
+        {
+            var name = auth.Tokens().FirstOrDefault(t => t.Id == id)?.Name;
+            if (!auth.DeleteToken(id))
+                throw ApiException.NotFound();
+            activity.Info("token_removed", detail: new { name });
+            return Results.NoContent();
+        });
     }
 }

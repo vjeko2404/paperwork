@@ -328,6 +328,30 @@ public class DocumentStore(Db db)
         return (await c.QueryAsync<long>("SELECT id FROM documents WHERE status = 'queued' ORDER BY id")).ToList();
     }
 
+    /// <summary>How much there is, and how it got here, for the status page.</summary>
+    public async Task<object> Totals()
+    {
+        using var c = db.Open();
+        var t = await c.QuerySingleAsync<(int Count, int Pages, int Text, int Vision, int Phone, int Waiting, int Failed)>(
+            """
+            SELECT COUNT(*), COALESCE(SUM(page_count), 0),
+                   COALESCE(SUM(status = 'ready' AND read_mode = 'text'), 0), COALESCE(SUM(status = 'ready' AND read_mode = 'vision'), 0),
+                   COALESCE(SUM(source = 'phone'), 0),
+                   COALESCE(SUM(status IN ('queued', 'processing')), 0), COALESCE(SUM(status = 'failed'), 0)
+            FROM documents
+            """);
+        return new { t.Count, t.Pages, t.Text, t.Vision, t.Phone, t.Waiting, t.Failed };
+    }
+
+    /// <summary>Display names and page counts for a handful of documents.</summary>
+    public async Task<IReadOnlyDictionary<long, (string Title, int Pages)>> Names(IEnumerable<long> ids)
+    {
+        using var c = db.Open();
+        return (await c.QueryAsync<(long Id, string Title, int Pages)>(
+                "SELECT id, COALESCE(title, original_name), page_count FROM documents WHERE id IN @ids", new { ids }))
+            .ToDictionary(r => r.Id, r => (r.Title, r.Pages));
+    }
+
     public async Task<object> Facets()
     {
         using var c = db.Open();

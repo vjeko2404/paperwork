@@ -43,6 +43,7 @@ the reason and can be retried once the key is there.
 | `BIND` | `0.0.0.0` | `127.0.0.1` keeps it to this machine, for example behind a reverse proxy or `tailscale serve` |
 | `DATA_PATH` | `./data` | Where the database and documents live |
 | `READING_MODEL`, `REREAD_MODEL` | see below | Used on the very first start only; afterwards the models are settings in the app |
+| `EXCHANGE_RATE_URL` | the ECB's daily rate file | Where the euro rate for the Status page comes from; `off` means no lookup, and costs stay in US dollars |
 
 ## Adding documents
 
@@ -91,6 +92,22 @@ with the original PDF and its page images. Back up that folder; restoring it res
 
 The API key is read from a file or an environment variable and is never stored in the database.
 
+## Status
+
+The Status page answers three questions:
+
+- **What has reading cost?** Every paid model request is written to a ledger, so the sums stay
+  right when a document is read again or deleted: this month, last month, this year, in total,
+  month by month and model by model. OpenRouter bills in US dollars; the page shows euros, using
+  the European Central Bank's reference rate of the day each document was read (the server
+  fetches that one public file twice a day; nothing about you or your documents is sent). It also
+  shows the credit left on the OpenRouter account behind your key.
+- **How much disk does it take?** The data folder by original PDFs, page images, thumbnails and
+  database, the free space on its disk, and the largest documents.
+- **What happened?** A log of documents arriving, being read (model, pages, seconds, cost),
+  failing and being deleted, plus sign-ins, token and model changes and restarts. It keeps the
+  latest 5,000 entries.
+
 ## API
 
 Everything the web app does goes through `/api`. Requests carry the session cookie set at sign-in;
@@ -108,6 +125,8 @@ only `/api/ingest` also accepts a phone token. Errors are `{ "error": code, "mes
 | `GET /api/facets` | Counts for the navigation, and the kinds and years in use |
 | `GET` · `PATCH /api/settings`, `GET /api/models` | Models, household profile, language; models on offer |
 | `/api/tokens` | Phone tokens |
+| `GET /api/status`, `GET /api/status/balance` | Costs (`tz` = minutes east of UTC, for month boundaries), storage and counts; OpenRouter credit left |
+| `GET /api/log` | The activity log, newest first: `limit`, `before` (an entry id), `level=problems` |
 | `/api/auth/*` | First-run setup, sign in and out, change password |
 
 ## Development

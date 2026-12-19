@@ -30,6 +30,7 @@ api:
 		-v $(abspath $(DATA_PATH)):/data \
 		-v $(or $(OPENROUTER_KEY_FILE),/dev/null):/run/secrets/openrouter_key:ro \
 		-e OPENROUTER_API_KEY_FILE=/run/secrets/openrouter_key -e OPENROUTER_API_KEY=$(OPENROUTER_API_KEY) \
+		-e EXCHANGE_RATE_URL=$(EXCHANGE_RATE_URL) \
 		paperwork-api:dev
 
 # Development: the web app with hot reload on http://localhost:5173, talking to `make api`.

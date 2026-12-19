@@ -1,0 +1,103 @@
+{
+  "title": "Status",
+  "tabs": {
+    "overview": "Overview",
+    "log": "Log"
+  },
+  "pages_one": "{{count}} page",
+  "pages_few": "{{count}} pages",
+  "pages_other": "{{count}} pages",
+  "costs": {
+    "title": "Reading costs",
+    "description": "What reading your documents has cost so far. OpenRouter bills in US dollars; the euro amounts use the European Central Bank's rate of the day each document was read.",
+    "thisMonth": "This month",
+    "lastMonth": "Last month",
+    "thisYear": "This year",
+    "allTime": "In total",
+    "perPage": "{{cost}} per page",
+    "empty": "Nothing has been read yet. Costs appear here with the first document.",
+    "balance": "Credit left at OpenRouter",
+    "balanceUsed": "{{used}} of {{purchased}} used",
+    "balanceHint": "This is the whole account behind your API key, not only Paperwork.",
+    "byMonth": "By month",
+    "chartLabel": "Reading costs per month over the last twelve months",
+    "month": "Month",
+    "byModel": "By model",
+    "model": "Model",
+    "pages": "Pages",
+    "cost": "Cost",
+    "costPerPage": "Per page",
+    "unknownModel": "Unknown model",
+    "rate": "1 € = {{rate}} (ECB reference rate of {{date}})",
+    "noRate": "No exchange rate is available yet, so amounts are shown in US dollars."
+  },
+  "storage": {
+    "title": "Storage",
+    "description": "What the archive takes up on the server's disk.",
+    "used": "Used by Paperwork",
+    "free": "{{free}} free of {{total}} on this disk",
+    "barLabel": "How the space is divided",
+    "parts": {
+      "originals": "Original PDFs",
+      "pageImages": "Page images",
+      "thumbnails": "Thumbnails",
+      "database": "Database and search index",
+      "other": "Other"
+    },
+    "largest": "Largest documents"
+  },
+  "documents": {
+    "title": "Documents",
+    "description": "How much is in the archive and how it got there.",
+    "count": "Documents",
+    "pages": "Pages",
+    "text": "Read from the text in the PDF",
+    "vision": "Read from page images",
+    "phone": "Sent from the phone",
+    "waiting": "Waiting to be read",
+    "failed": "Could not be read"
+  },
+  "log": {
+    "filter": "Show",
+    "all": "Everything",
+    "problems": "Problems only",
+    "empty": "Nothing has happened yet.",
+    "emptyProblems": "No problems on record.",
+    "older": "Show older",
+    "levels": {
+      "info": "Information",
+      "warn": "Warning",
+      "error": "Error"
+    },
+    "source": {
+      "upload": "uploaded in the browser",
+      "phone": "sent from the phone"
+    },
+    "mode": {
+      "text": "the text in the PDF",
+      "vision": "the page images"
+    },
+    "events": {
+      "received": "Document added ({{source}})",
+      "duplicate": "Sent again and skipped, it was already here ({{source}})",
+      "read_one": "Read by {{model}} from {{mode}}: {{count}} page, {{seconds}} s, {{cost}}",
+      "read_few": "Read by {{model}} from {{mode}}: {{count}} pages, {{seconds}} s, {{cost}}",
+      "read_other": "Read by {{model}} from {{mode}}: {{count}} pages, {{seconds}} s, {{cost}}",
+      "reread_one": "Read again by {{model}}: {{count}} page, {{seconds}} s, {{cost}}",
+      "reread_few": "Read again by {{model}}: {{count}} pages, {{seconds}} s, {{cost}}",
+      "reread_other": "Read again by {{model}}: {{count}} pages, {{seconds}} s, {{cost}}",
+      "read_failed": "Could not be read: {{message}}",
+      "model_retry": "{{model}} did not answer properly, trying again: {{message}}",
+      "deleted": "Document deleted",
+      "signed_in": "Signed in",
+      "login_failed": "Sign-in attempt with a wrong password",
+      "token_created": "Token “{{name}}” created",
+      "token_removed": "Token “{{name}}” revoked",
+      "reading_model_changed": "Reading model changed to {{model}}",
+      "reread_model_changed": "Model for reading again changed to {{model}}",
+      "started": "Paperwork started",
+      "server_error": "Server error at {{path}}: {{message}}",
+      "rate_failed": "The euro exchange rate could not be updated: {{message}}"
+    }
+  }
+}

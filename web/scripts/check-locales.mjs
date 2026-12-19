@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'src')
 const LANGS = ['en', 'de', 'hr']
-const NAMESPACES = ['common', 'auth', 'inbox', 'archive', 'document', 'settings']
+const NAMESPACES = ['common', 'auth', 'inbox', 'archive', 'document', 'settings', 'status']
 const PLURAL = /_(zero|one|two|few|many|other)$/
 
 function flatten(obj, prefix = '') {

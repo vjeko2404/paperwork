@@ -1,0 +1,103 @@
+{
+  "title": "Stanje",
+  "tabs": {
+    "overview": "Pregled",
+    "log": "Dnevnik"
+  },
+  "pages_one": "{{count}} stranica",
+  "pages_few": "{{count}} stranice",
+  "pages_other": "{{count}} stranica",
+  "costs": {
+    "title": "Troškovi čitanja",
+    "description": "Koliko je čitanje vaših dokumenata dosad stajalo. OpenRouter naplaćuje u američkim dolarima; iznosi u eurima računaju se po tečaju Europske središnje banke na dan kad je pojedini dokument pročitan.",
+    "thisMonth": "Ovaj mjesec",
+    "lastMonth": "Prošli mjesec",
+    "thisYear": "Ova godina",
+    "allTime": "Ukupno",
+    "perPage": "{{cost}} po stranici",
+    "empty": "Još ništa nije pročitano. Troškovi će se ovdje pojaviti s prvim dokumentom.",
+    "balance": "Preostali iznos na OpenRouteru",
+    "balanceUsed": "potrošeno {{used}} od {{purchased}}",
+    "balanceHint": "To je cijeli račun iza vašeg API ključa, ne samo Paperwork.",
+    "byMonth": "Po mjesecima",
+    "chartLabel": "Troškovi čitanja po mjesecima u zadnjih dvanaest mjeseci",
+    "month": "Mjesec",
+    "byModel": "Po modelu",
+    "model": "Model",
+    "pages": "Stranice",
+    "cost": "Trošak",
+    "costPerPage": "Po stranici",
+    "unknownModel": "Nepoznat model",
+    "rate": "1 € = {{rate}} (referentni tečaj ESB-a od {{date}})",
+    "noRate": "Tečaj još nije dostupan pa su iznosi prikazani u američkim dolarima."
+  },
+  "storage": {
+    "title": "Pohrana",
+    "description": "Koliko mjesta arhiva zauzima na disku poslužitelja.",
+    "used": "Zauzima Paperwork",
+    "free": "{{free}} slobodno od {{total}} na ovom disku",
+    "barLabel": "Kako je prostor raspoređen",
+    "parts": {
+      "originals": "Izvorni PDF-ovi",
+      "pageImages": "Slike stranica",
+      "thumbnails": "Sličice",
+      "database": "Baza podataka i indeks pretrage",
+      "other": "Ostalo"
+    },
+    "largest": "Najveći dokumenti"
+  },
+  "documents": {
+    "title": "Dokumenti",
+    "description": "Koliko toga je u arhivi i kako je onamo dospjelo.",
+    "count": "Dokumenti",
+    "pages": "Stranice",
+    "text": "Pročitano iz teksta u PDF-u",
+    "vision": "Pročitano sa slika stranica",
+    "phone": "Poslano s mobitela",
+    "waiting": "Čekaju na čitanje",
+    "failed": "Nisu se mogli pročitati"
+  },
+  "log": {
+    "filter": "Prikaži",
+    "all": "Sve",
+    "problems": "Samo probleme",
+    "empty": "Još se ništa nije dogodilo.",
+    "emptyProblems": "Nema zabilježenih problema.",
+    "older": "Prikaži starije",
+    "levels": {
+      "info": "Obavijest",
+      "warn": "Upozorenje",
+      "error": "Pogreška"
+    },
+    "source": {
+      "upload": "učitano u pregledniku",
+      "phone": "poslano s mobitela"
+    },
+    "mode": {
+      "text": "teksta u PDF-u",
+      "vision": "slika stranica"
+    },
+    "events": {
+      "received": "Dokument dodan ({{source}})",
+      "duplicate": "Poslano ponovno i preskočeno, već je bilo ovdje ({{source}})",
+      "read_one": "{{model}} pročitao iz {{mode}}: {{count}} stranica, {{seconds}} s, {{cost}}",
+      "read_few": "{{model}} pročitao iz {{mode}}: {{count}} stranice, {{seconds}} s, {{cost}}",
+      "read_other": "{{model}} pročitao iz {{mode}}: {{count}} stranica, {{seconds}} s, {{cost}}",
+      "reread_one": "{{model}} pročitao ponovno: {{count}} stranica, {{seconds}} s, {{cost}}",
+      "reread_few": "{{model}} pročitao ponovno: {{count}} stranice, {{seconds}} s, {{cost}}",
+      "reread_other": "{{model}} pročitao ponovno: {{count}} stranica, {{seconds}} s, {{cost}}",
+      "read_failed": "Nije se moglo pročitati: {{message}}",
+      "model_retry": "{{model}} nije ispravno odgovorio, novi pokušaj: {{message}}",
+      "deleted": "Dokument obrisan",
+      "signed_in": "Prijava",
+      "login_failed": "Pokušaj prijave s pogrešnom lozinkom",
+      "token_created": "Token „{{name}}” stvoren",
+      "token_removed": "Token „{{name}}” opozvan",
+      "reading_model_changed": "Model za čitanje promijenjen u {{model}}",
+      "reread_model_changed": "Model za ponovno čitanje promijenjen u {{model}}",
+      "started": "Paperwork pokrenut",
+      "server_error": "Pogreška poslužitelja na {{path}}: {{message}}",
+      "rate_failed": "Tečaj eura nije se mogao osvježiti: {{message}}"
+    }
+  }
+}

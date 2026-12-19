@@ -10,6 +10,7 @@ import { ArchivePage } from '@/pages/ArchivePage'
 import { InboxPage } from '@/pages/InboxPage'
 import { LoginPage } from '@/pages/LoginPage'
 import { SettingsPage } from '@/pages/SettingsPage'
+import { StatusPage } from '@/pages/StatusPage'
 import { useAuth } from '@/providers/AuthProvider'
 import { useTheme } from '@/providers/ThemeProvider'
 
@@ -45,6 +46,7 @@ function Gate() {
               </Suspense>
             }
           />
+          <Route path="status/:tab?" element={<StatusPage />} />
           <Route path="settings/:tab?" element={<SettingsPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
