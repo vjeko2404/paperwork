@@ -1,0 +1,28 @@
+{
+  "title": "Pristiglo",
+  "waiting_one": "{{count}} dokument čeka",
+  "waiting_few": "{{count}} dokumenta čekaju",
+  "waiting_other": "{{count}} dokumenata čeka",
+  "reading_one": "{{count}} se čita",
+  "reading_few": "{{count}} se čitaju",
+  "reading_other": "{{count}} se čita",
+  "fileAll": "Arhiviraj sve ({{count}})",
+  "more_one": "Još {{count}} dokument ovdje nije prikazan.",
+  "more_few": "Još {{count}} dokumenta ovdje nisu prikazana.",
+  "more_other": "Još {{count}} dokumenata ovdje nije prikazano.",
+  "row": {
+    "queued": "Čeka na čitanje…",
+    "reading": "Čita se…",
+    "failed": "Čitanje nije uspjelo",
+    "retry": "Pokušaj ponovno"
+  },
+  "empty": {
+    "welcomeTitle": "Ovdje još nema ničega",
+    "welcomeBody": "Dodaj svoj prvi dokument. Bit će pročitan, imenovan i razvrstan, a zatim će ovdje čekati da ga pregledaš i arhiviraš.",
+    "clearTitle": "Sve je arhivirano",
+    "clearBody": "Ništa te ne čeka. Novi dokumenti stižu ovamo dok ih ne arhiviraš.",
+    "dropHint": "Datoteke možeš i samo dovući bilo gdje u ovaj prozor.",
+    "phoneHint": "Na iPhoneu prečac šalje skenove ravno ovamo.",
+    "phoneLink": "Postavi ga"
+  }
+}

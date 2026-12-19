@@ -1,158 +1,130 @@
-# PDF → Markdown Parser
+# Paperwork
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Built with Claude](https://img.shields.io/badge/built%20with-Claude%20Opus%204.8-8A63D2.svg)](https://claude.com/claude-code)
-[![Donate](https://img.shields.io/badge/Donate-PayPal-00457C.svg?logo=paypal)](https://www.paypal.com/donate/?business=paypal@v-direkt.de)
+A personal inbox for paper mail and PDFs. Scan a letter with the iPhone, or drop a PDF in the
+browser, and a few seconds later it is in the inbox with a title, sender, date, amount, category
+and what you have to do about it. Every page is stored as text, so everything is searchable.
 
-> **Where this came from.** This whole project was sparked by a single post on
-> the Croatian [pcekspert](https://forum.pcekspert.com) forum, by one brilliant
-> (and pleasantly cocky 😄) member writing about self-hosted LLMs. That one post
-> was all the inspiration I needed to build this. Thank you — credit where it's
-> due: [the post that started it all](https://forum.pcekspert.com/threads/self-hosted-llm-ovi.325076/post-3854024).
+Single user, self-hosted, one container. Reading is done by a model through
+[OpenRouter](https://openrouter.ai); which model is a setting. That means the pages of every
+document you add are sent to OpenRouter and the model provider behind it.
 
-A self-hosted app that **watches a folder for new PDFs** (or accepts
-drag-and-drop uploads), converts them to **clean Markdown**, optionally enriches
-them with **AI tags, summaries and categories**, archives the originals, and
-serves a searchable dashboard with a **PDF ↔ Markdown sync-scroll viewer**.
-
-The whole stack runs with a single `docker compose up -d`. It is multi-user
-(per-user data isolation + JWT auth), so it works equally well on localhost for
-personal use or behind a reverse proxy on a VPS. The interface is fully localized
-in **English, German and Croatian**.
-
-<!-- SCREENSHOT PLACEHOLDER — replace with your own shot (see docs/screenshots/) -->
-![Screenshot of the app](docs/screenshots/app.png)
-
----
-
-## Highlights
-
-- 📂 **Folder watcher + drag-and-drop** — save a PDF to your Downloads folder and
-  it converts automatically; or drop files onto the dashboard.
-- 🔁 **Selectable conversion engine** — full [marker](https://github.com/datalab-to/marker)
-  + [surya](https://github.com/datalab-to/surya) (locally, on a GPU, or on another
-  machine), or a lightweight [pdfplumber](https://github.com/jsvine/pdfplumber)
-  text extractor.
-- 🪟 **PDF ↔ Markdown sync-scroll** — read the clean Markdown with the original
-  page tracking alongside.
-- 🤖 **Optional AI enrichment** — tags, summaries and auto-categorization via a
-  local [Ollama](https://ollama.com) model or any OpenAI-compatible API.
-- 🔎 **Full-text search + filters** — FTS5 search, categories, tags, type,
-  language and date filters; grid and table views; batch actions.
-- 🔐 **Multi-user** — JWT auth, per-user isolation, encrypted-at-rest API keys.
-- 🌍 **Localized** — English, German and Croatian, switchable live.
-
----
-
-## Quick start
+## Run it
 
 ```bash
-cp .env.example .env          # adjust WATCH_ROOT / WATCH_SUBDIR if needed
-make up                       # docker compose up -d --build, injecting UID/GID/WATCH_ROOT
-# open http://localhost:16669
+cp .env.example .env      # set OPENROUTER_KEY_FILE to the file holding your OpenRouter key
+make up                   # builds and starts; open http://localhost:16669
 ```
 
-- The **first account to register becomes the administrator** and can then close
-  self-registration.
-- **Conversion is OFF by default** — pick an engine in **Settings → Conversion
-  engine** before anything is converted (this avoids downloading marker's
-  multi-gigabyte models until you actually want them). Start with **pdfplumber**
-  for instant, no-download conversion of normal PDFs.
+**Open it straight away and choose a password.** Until you do, whoever opens the page first sets
+it, and by default the port is reachable from your whole network.
 
-New to the app? Read the **[User guide](docs/user-guide.md)** — a friendly,
-step-by-step walkthrough of everyday use.
+Then, in **Settings**:
 
-### Ports
+1. Add your **categories** (the folders you would file paper into) with a short description each.
+   The description is what the model goes by, so "the rented flat: lease, rent changes, utility
+   bills" works better than a bare name.
+2. Write two or three sentences under **About you**: who lives in the household, who your employer
+   is. This is how a letter about your child ends up in the right category.
+3. Create a **phone token** under *iPhone & tokens* and follow the Shortcut steps shown there.
 
-| Port | Service | Purpose |
-|------|---------|---------|
-| **16669** | `web` (nginx) | The application — open this. Serves the SPA and proxies `/api` + `/hub`. (Port 6669 is avoided: it's an IRC port browsers block as unsafe.) |
-| 6670 | `api` (.NET) | Direct REST API + Scalar explorer at `/scalar`. The SPA doesn't need it. |
-| (internal) | `marker-server` | Python/FastAPI conversion service, never exposed to the host. |
-| 11434 | Ollama | Runs on the host (not containerized). |
+Without an API key the app still starts and stores what you add; documents wait as "failed" with
+the reason and can be retried once the key is there.
 
----
+### Configuration (`.env`)
 
-## Documentation
+| Variable | Default | Meaning |
+|---|---|---|
+| `OPENROUTER_KEY_FILE` | none | File containing the OpenRouter API key; mounted read-only |
+| `OPENROUTER_API_KEY` | none | The key itself, instead of a file |
+| `PORT` | `16669` | Port on the host |
+| `BIND` | `0.0.0.0` | `127.0.0.1` keeps it to this machine, for example behind a reverse proxy or `tailscale serve` |
+| `DATA_PATH` | `./data` | Where the database and documents live |
+| `READING_MODEL`, `REREAD_MODEL` | see below | Used on the very first start only; afterwards the models are settings in the app |
 
-| Doc | What's inside |
-|-----|---------------|
-| **[User guide](docs/user-guide.md)** | Friendly, click-by-click walkthrough of using the app |
-| [Architecture](docs/architecture.md) | The three containers, the pipeline, and why the boundaries are where they are |
-| [Conversion engines](docs/conversion-engines.md) | Off / marker-on / marker-off / pdfplumber, and offloading marker to another machine |
-| [LLM providers](docs/llm-providers.md) | Ollama vs OpenAI-compatible APIs; enrichment, summaries, auto-categorize |
-| [Authentication & secrets](docs/authentication.md) | JWT auth, multi-tenancy, roles, AES-GCM secrets |
-| [Internationalization](docs/internationalization.md) | EN/DE/HR, per-user language, how to add a language |
-| [Configuration](docs/configuration.md) | Every environment variable and where settings live |
-| [Deployment](docs/deployment.md) | Running on a VPS: TLS, keys, persistence, sizing marker |
-| [API reference](docs/api-reference.md) | Every REST route and the SignalR hub |
-| [Development](docs/development.md) | Dev loops, stack, project layout, verification |
-| [Gotchas & design decisions](docs/gotchas.md) | Version pins, host Ollama, AMD GPU/ROCm, lazy models |
+## Adding documents
 
----
+- **Browser:** drop PDFs or photos on the page, or use *Add documents*. Each PDF is one document.
+  Photos added together become the pages of one document. JPEG, PNG, HEIC, WebP and TIFF work.
+- **iPhone:** an iOS Shortcut sends the scan to `POST /api/ingest` (multipart field `file`,
+  header `Authorization: Bearer <token>`). A phone token can add documents and nothing else, so
+  a lost phone cannot read the archive.
 
-## Tested on / needs more testing
+```bash
+curl -H "Authorization: Bearer pwk_..." -F file=@letter.pdf http://localhost:16669/api/ingest
+```
 
-This was developed and exercised on **Arch Linux** with an **AMD GPU**
-(gfx1201 / RDNA4). The Dockerized stack is platform-independent in principle, but
-two areas have had **less testing** and may need attention:
+The phone has to reach the machine: same Wi-Fi, or a VPN such as Tailscale when away.
+A file that was already added is recognised and not stored twice.
 
-- **Ollama** — the local LLM path (host Ollama, model management on the **AI**
-  page, enrichment/auto-categorize) was tested primarily through Vulkan on AMD.
-  Behaviour with other Ollama backends, versions or GPUs may differ. The cloud
-  **OpenAI-compatible** provider is the reliable fallback if Ollama misbehaves.
-- **Windows / macOS** — development was on Linux. The stack should run under
-  **Docker Desktop**, but host-folder bind mounts, file ownership and
-  `host.docker.internal` → host-Ollama reachability haven't been verified there.
-- **NVIDIA GPUs** — only an **AMD ROCm** GPU path is shipped (experimental, opt-in);
-  CUDA/NVIDIA is untested. CPU conversion is the reliable default everywhere.
+## How a document is read
 
-Feedback and PRs for these are very welcome.
+1. Photos are straightened and turned into a PDF; every page is rendered as an image.
+2. If the PDF carries its own text **and that text is sound**, the text is stored exactly as it is
+   and the model only describes the document. This is cheap and cannot misread a digit. Such pages
+   are shown as plain text rather than formatted Markdown.
+3. Otherwise (scans, photos, and PDFs whose text layer is broken, which many bank statements are)
+   the model reads the page images and writes each page as Markdown.
+4. Checkable facts become **flags** in the inbox: an IBAN whose check digits do not add up,
+   unreadable or handwritten passages, a sender not seen before, a missing or future date, no
+   category.
 
----
+**Read again** on a document sends its page images to the second, stronger model. Use it when a
+flag or your own eye says the first reading is off, or when you want a digital PDF as formatted
+Markdown. It replaces what the first reading found; your notes stay.
 
-## Acknowledgements
+Both models are settings (Settings → Reading, with current prices). The defaults are
+`google/gemini-4-hydrogen` for reading and `openai/gpt-6.2-sol` for reading again; measured on a
+set of 28 real documents that is about 1.3 cents per scanned page. Changing a model there is all
+it takes to move to a newer one.
 
-This project stands on excellent open-source work:
+A document of more than 80 pages that would have to be read from images is refused, so that a
+manual added by accident is not billed. Split it, or add the part you need.
 
-- **[marker](https://github.com/datalab-to/marker)** & **[surya](https://github.com/datalab-to/surya)**
-  (Datalab) — the high-quality PDF→Markdown conversion and OCR/layout models at
-  the core of the marker engines.
-- **[pdfplumber](https://github.com/jsvine/pdfplumber)** (Jeremy Singer-Vine) —
-  the lightweight text-layer extraction engine (pulls in `pdfminer.six` + Pillow).
-- **[shadcn/ui](https://ui.shadcn.com)** — the design-token approach and the
-  copied-and-owned `Button` component pattern.
-- **[Base UI](https://base-ui.com)**, **[Radix](https://www.radix-ui.com)
-  (`react-slot`)**, **[lucide](https://lucide.dev)** icons, and
-  **[Tailwind CSS](https://tailwindcss.com)** — UI primitives and styling.
-- **[i18next](https://www.i18next.com) / react-i18next** — internationalization.
-- **[TanStack Query & Table](https://tanstack.com)**, **[react-router](https://reactrouter.com)**,
-  **[react-pdf](https://github.com/wojtekmaj/react-pdf)**,
-  **[react-markdown](https://github.com/remarkjs/react-markdown)** +
-  **remark-gfm** / **rehype-raw**, **[sonner](https://sonner.emilkowal.ski)**,
-  **[SignalR](https://github.com/dotnet/aspnetcore)** — the SPA's data, routing,
-  document viewer and live updates.
-- **[Dapper](https://github.com/DapperLib/Dapper)**,
-  **[Scalar](https://github.com/scalar/scalar)**, and **SQLite/FTS5** — the
-  backend data and API tooling.
+## Your data
 
-Licenses for these remain with their respective authors.
+Everything is under `DATA_PATH` (default `./data`): `paperwork.sqlite` and one folder per document
+with the original PDF and its page images. Back up that folder; restoring it restores the app.
 
-> 🤖 This application was built with the help of **Claude Opus 4.8** (Anthropic).
+The API key is read from a file or an environment variable and is never stored in the database.
 
----
+## API
+
+Everything the web app does goes through `/api`. Requests carry the session cookie set at sign-in;
+only `/api/ingest` also accepts a phone token. Errors are `{ "error": code, "message": text }`.
+
+| Route | Purpose |
+|---|---|
+| `POST /api/ingest` | Add documents (multipart, field `file`, repeatable) |
+| `GET /api/documents` | List and search: `state`, `q`, `categoryId`, `correspondentId`, `kind`, `year`, `sort`, `limit`, `offset` |
+| `GET` · `PATCH` · `DELETE /api/documents/{id}` | One document with its page text; edit its details; delete it |
+| `POST /api/documents/{id}/reread` · `/retry` | Read again with the second model; retry a failed reading |
+| `POST /api/documents/state` | File or un-file several documents |
+| `GET /api/documents/{id}/file` · `/pages/{n}/image` · `/pages/{n}/thumb` | The PDF and the page images |
+| `/api/categories`, `/api/correspondents` | The categories and senders |
+| `GET` · `PATCH /api/settings`, `GET /api/models` | Models, household profile, language; models on offer |
+| `/api/tokens` | Phone tokens |
+| `/api/auth/*` | First-run setup, sign in and out, change password |
+
+## Development
+
+```bash
+make api     # API alone in a container on http://127.0.0.1:5080
+make web     # web app with hot reload on http://localhost:5173 (proxies /api to the API)
+```
+
+The API is built inside the .NET SDK image, so no local .NET install is needed. In `web/`,
+`npm run build` type-checks and builds, and `npm run check-locales` verifies that English, German
+and Croatian have the same keys.
+
+```
+api/         .NET 10 minimal API: SQLite (Dapper, FTS5), the reading pipeline, auth
+  Reading/   PDF tools, text-layer check, model client, prompt and parser, fact checks
+  Pipeline/  ingest, queue, background worker
+  Endpoints/ the routes above
+web/         React + Vite + Tailwind; English, German, Croatian
+Dockerfile   builds both into one image with poppler and ImageMagick
+```
 
 ## License
 
-Released under the **[MIT License](LICENSE)**.
-
----
-
-## Support / Donate
-
-If this saved you time and you'd like to say thanks, you can send a small
-donation via PayPal to **paypal@v-direkt.de**:
-
-[![Donate via PayPal](https://img.shields.io/badge/Donate-PayPal-00457C.svg?logo=paypal)](https://www.paypal.com/donate/?business=paypal@v-direkt.de)
-
-It's entirely optional and always appreciated. ❤️
+MIT, see [LICENSE](LICENSE).

@@ -1,95 +1,25 @@
-# Production / VPS compose — carries resource safeguards so CPU-mode marker
-# (torch grabs every core by default) can't peg a small box and freeze the
-# shell. Tuned for a 4-core VPS; override the MARKER_* vars in .env to retune.
-# For local DEV (hot reload, no caps) use:  docker compose -f docker-compose.dev.yml up --build
-name: pdf-md-parser
+# Paperwork: one container holds the API, the web app and the PDF tools.
+# Start it with `make up` (it fills in your user id so the data folder stays yours).
+
+name: paperwork
 
 services:
-  # ── The "swamp": Python + torch + marker, sealed behind one HTTP endpoint.
-  #    Internal only — never exposed to the host network.
-  marker-server:
-    build: ./marker-server
-    restart: unless-stopped
-    # Hard CPU ceiling: never consume the whole box. 3.0 of 4 cores leaves one
-    # free for the shell / other services. Retune via MARKER_CPUS in .env.
-    cpus: ${MARKER_CPUS:-3.0}
-    environment:
-      - TORCH_DEVICE=${TORCH_DEVICE:-cpu}
-      # Override the image's HF_HOME into the persisted cache (surya/datalab
-      # weights already go to /root/.cache/datalab). One volume covers both.
-      - HF_HOME=/root/.cache/huggingface
-    volumes:
-      - model-cache:/root/.cache
-    expose:
-      - "8000"
-    healthcheck:
-      # Liveness, NOT readiness: marker models now load LAZILY on the first /convert, so
-      # /health answers 200 the moment the server is up. This is what lets the api boot in
-      # seconds (instead of waiting ~10 min for weights) and keeps a default-OFF / pdfplumber
-      # deployment from ever paying the model cost.
-      test:
-        [
-          "CMD",
-          "python",
-          "-c",
-          "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/health', timeout=3).status==200 else 1)",
-        ]
-      interval: 10s
-      timeout: 5s
-      retries: 10
-      start_period: 30s
-
-  # ── The control plane: .NET orchestrator, SQLite ledger, REST + SignalR.
-  #    Serves the dashboard later. The only port published to the host.
-  api:
-    build: ./PdfParser.Api
-    restart: unless-stopped
-    # Run as the invoking host user so written files stay theirs, not root's.
-    # `make up` injects DOCKER_UID/GID from `id`; falls back to 1000 otherwise.
+  paperwork:
+    build: .
+    image: paperwork:latest
+    container_name: paperwork
     user: "${DOCKER_UID:-1000}:${DOCKER_GID:-1000}"
-    depends_on:
-      marker-server:
-        # Now resolves in seconds (liveness, not model-readiness). marker weights load
-        # lazily on first use, and unavailability is handled gracefully by the health-gated
-        # queue, so the api no longer blocks on the heavy container.
-        condition: service_healthy
+    ports:
+      # 16669, not 6669: browsers refuse 6669 (an IRC port).
+      - "${BIND:-0.0.0.0}:${PORT:-16669}:8080"
     environment:
-      - ASPNETCORE_URLS=http://0.0.0.0:8080
-      - App__WatchRoot=/host
-      - App__WatchSubdir=${WATCH_SUBDIR:-Downloads}
-      - App__VaultDir=/vault
-      - App__MarkerUrl=${MARKER_URL:-http://marker-server:8000}
-      - App__OllamaUrl=${OLLAMA_URL:-http://host.docker.internal:11434}
-      - App__OllamaModel=${OLLAMA_MODEL:-qwen2.5:7b-instruct}
-      - App__DebounceSeconds=${DEBOUNCE_SECONDS:-2}
-      # Conversion engine seed (first-run default; live-editable per user in Settings after).
-      - App__ConversionEngine=${CONVERSION_ENGINE:-off}
-      - App__MarkerRemoteUrl=${MARKER_REMOTE_URL:-}
-      # Auth: JWT signing key + at-rest secret encryption key. Empty → vault keyfiles
-      # (fine for local dev). Set strong random values on a public VPS — see .env.example.
-      - App__JwtKey=${JWT_KEY:-}
-      - App__SecretKey=${APP_SECRET_KEY:-}
-    ports:
-      - "${API_PORT:-6670}:8080"   # direct API + Scalar (the SPA goes through web)
+      # The key is read from the mounted file below, or from OPENROUTER_API_KEY if you prefer a variable.
+      OPENROUTER_API_KEY_FILE: /run/secrets/openrouter_key
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      # These two only seed the settings on the very first start; afterwards change models in the app.
+      READING_MODEL: ${READING_MODEL:-}
+      REREAD_MODEL: ${REREAD_MODEL:-}
     volumes:
-      # Whole home mounted so the watched folder can be ANY subfolder, switchable
-      # from the frontend (the watchSubdir setting). /host/<watchSubdir> is watched.
-      - ${WATCH_ROOT:-${HOME}}:/host
-      - ${VAULT_DIR:-./vault}:/vault
-    extra_hosts:
-      # Lets the bridged container reach host Ollama. Ollama must listen
-      # beyond 127.0.0.1 — see README "The one host tweak".
-      - "host.docker.internal:host-gateway"
-
-  # ── The dashboard: built SPA served by nginx, which proxies /api + /hub to the
-  #    api container. This is the public entry point.
-  web:
-    build: ./frontend
+      - ${DATA_PATH:-./data}:/data
+      - ${OPENROUTER_KEY_FILE:-/dev/null}:/run/secrets/openrouter_key:ro
     restart: unless-stopped
-    depends_on:
-      - api
-    ports:
-      - "${WEB_PORT:-16669}:80"  # localhost:16669 (the app). NOT 6669: IRC port, browser-blocked.
-
-volumes:
-  model-cache:

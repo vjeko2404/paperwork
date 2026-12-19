@@ -1,0 +1,9 @@
+**/node_modules
+**/bin
+**/obj
+**/dist
+.git
+data
+test-docs
+*.md
+.env

@@ -1,37 +1,27 @@
-# Secrets / local config
+# Secrets and local configuration
 .env
 
-# Vault output (generated)
-vault/
+# Local data: the database and every stored document
+data/
 *.sqlite
 *.sqlite-wal
 *.sqlite-shm
 
-# .NET
+# Personal sample documents used for testing. Never commit.
+test-docs/
+
+# Build output
 bin/
 obj/
-*.user
-appsettings.Development.json
-
-# Python
-__pycache__/
-*.pyc
-.venv/
-venv/
-
-# Models / caches
-models/
-.hf-cache/
-
-# Frontend (later)
 node_modules/
 dist/
 
-# Editor
+# Editors and OS
 .vs/
 .idea/
+*.user
 *.swp
 .DS_Store
 
-# Claude
+# Assistant notes
 CLAUDE.md

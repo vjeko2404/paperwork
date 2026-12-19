@@ -1,0 +1,101 @@
+{
+  "back": "Zurück",
+  "tabs": {
+    "label": "Ansicht",
+    "scan": "Scan",
+    "details": "Angaben",
+    "text": "Text"
+  },
+  "pages": {
+    "pageOf": "Seite {{n}} von {{total}}",
+    "imageAlt": "Scan von Seite {{n}} von {{total}}",
+    "showText": "Text dieser Seite anzeigen",
+    "showScan": "Diese Seite im Scan anzeigen"
+  },
+  "text": {
+    "heading": "Text",
+    "hint": "Aus dem Scan gelesen. Diesen Text durchsucht die Suche.",
+    "hintExact": "Unverändert aus dem Text der PDF-Datei übernommen. Diesen Text durchsucht die Suche.",
+    "empty": "Aus diesem Dokument wurde kein Text gelesen.",
+    "blankPage": "Kein Text auf dieser Seite.",
+    "notYet": "Der Text erscheint hier, sobald das Dokument gelesen wurde."
+  },
+  "reading": {
+    "title": "Dieses Dokument wird gerade gelesen",
+    "queued": "Dieses Dokument wartet darauf, gelesen zu werden",
+    "body": "Das dauert meist weniger als eine Minute. Die Angaben erscheinen hier von selbst."
+  },
+  "failed": {
+    "title": "Dieses Dokument konnte nicht gelesen werden",
+    "retry": "Erneut versuchen"
+  },
+  "missing": {
+    "title": "Dokument nicht gefunden",
+    "body": "Vielleicht wurde es gelöscht.",
+    "toInbox": "Zum Eingang"
+  },
+  "facts": {
+    "heading": "Angaben",
+    "autosave": "Änderungen werden automatisch gespeichert",
+    "saving": "Wird gespeichert …",
+    "saved": "Gespeichert",
+    "notSet": "Nicht angegeben",
+    "title": "Titel",
+    "kind": "Art",
+    "category": "Kategorie",
+    "noCategory": "Keine Kategorie",
+    "correspondent": "Absender",
+    "documentDate": "Dokumentdatum",
+    "datePlaceholder": "TT.MM.JJJJ",
+    "invalidDate": "Gib das Datum als TT.MM.JJJJ ein.",
+    "amount": "Betrag",
+    "invalidAmount": "Gib eine Zahl ein, zum Beispiel 1234,56.",
+    "currency": "Währung",
+    "direction": "Dieser Betrag ist",
+    "directions": {
+      "owe": "Zu zahlen: Du schuldest ihn",
+      "receive": "Eingang: Du erhältst ihn",
+      "info": "Nur zur Information"
+    },
+    "amountLabel": "Wofür der Betrag steht",
+    "amountLabelPlaceholder": "z. B. Rechnungsbetrag, Erstattung, Nettolohn",
+    "dueDate": "Fällig am",
+    "action": "Was zu tun ist",
+    "actionPlaceholder": "z. B. Bezahlen, Antworten, Unterschreiben und zurückschicken",
+    "recipient": "Adressiert an",
+    "references": "Nummern und Zeichen",
+    "notes": "Deine Notizen",
+    "notesPlaceholder": "Was du dir zu diesem Dokument merken möchtest"
+  },
+  "actions": {
+    "reread": "Neu lesen",
+    "rereadHint": "Mit dem stärkeren Modell neu lesen",
+    "moveBack": "Zurück in den Eingang",
+    "movedBack": "Zurück in den Eingang gelegt.",
+    "download": "PDF herunterladen",
+    "delete": "Löschen"
+  },
+  "reread": {
+    "title": "Dieses Dokument neu lesen?",
+    "body": "Das stärkere Modell liest den Scan noch einmal von Grund auf. Es ist langsamer, kommt aber besser mit schlechten Scans, Handschrift und komplizierten Tabellen zurecht. Nutze es, wenn Angaben oder Text nicht stimmen.",
+    "cost": "Das kostet etwas mehr als das erste Lesen, meist ein paar Cent. Titel, Angaben und Text werden durch das neue Ergebnis ersetzt; von Hand gemachte Korrekturen können dabei verloren gehen.",
+    "model": "Modell: {{model}}",
+    "confirm": "Neu lesen",
+    "started": "Wird neu gelesen. Das kann eine Minute dauern."
+  },
+  "delete": {
+    "title": "Dieses Dokument löschen?",
+    "body": "„{{title}}“ wird endgültig entfernt, samt Scan und Text. Das lässt sich nicht rückgängig machen.",
+    "confirm": "Endgültig löschen",
+    "done": "Dokument gelöscht."
+  },
+  "readInfo": {
+    "model": "Gelesen von {{model}}",
+    "mode": {
+      "text": "aus dem Text der PDF",
+      "vision": "aus den Seitenbildern"
+    },
+    "cost": "Kosten {{cost}}",
+    "added": "hinzugefügt am {{date}}"
+  }
+}

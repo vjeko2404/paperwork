@@ -1,0 +1,112 @@
+{
+  "appName": "Paperwork",
+  "loading": "Loading…",
+  "loadFailed": "That didn't load.",
+  "tryAgain": "Try again",
+  "save": "Save",
+  "cancel": "Cancel",
+  "close": "Close",
+  "delete": "Delete",
+  "edit": "Edit",
+  "undo": "Undo",
+  "copy": "Copy",
+  "copied": "Copied",
+  "language": "Language",
+  "nav": {
+    "label": "Main",
+    "inbox": "Inbox",
+    "archive": "Archive",
+    "settings": "Settings"
+  },
+  "upload": {
+    "addShort": "Add",
+    "add": "Add documents",
+    "railHint": "or drop files anywhere",
+    "dropTitle": "Drop to add",
+    "dropHint": "Each PDF becomes one document. Photos dropped together become the pages of one document.",
+    "added_one": "{{count}} document added. It is being read now.",
+    "added_few": "{{count}} documents added. They are being read now.",
+    "added_other": "{{count}} documents added. They are being read now.",
+    "duplicates_one": "{{count}} document was already here and was skipped.",
+    "duplicates_few": "{{count}} documents were already here and were skipped.",
+    "duplicates_other": "{{count}} documents were already here and were skipped.",
+    "skipped_one": "{{count}} file was left out: only PDF, JPEG and PNG can be read.",
+    "skipped_few": "{{count}} files were left out: only PDF, JPEG and PNG can be read.",
+    "skipped_other": "{{count}} files were left out: only PDF, JPEG and PNG can be read."
+  },
+  "doc": {
+    "file": "File",
+    "filedToast_one": "Filed in the archive.",
+    "filedToast_few": "{{count}} documents filed.",
+    "filedToast_other": "{{count}} documents filed.",
+    "due": "Due {{date}}",
+    "wasDue": "Was due {{date}}"
+  },
+  "direction": {
+    "owe": "To pay",
+    "receive": "You receive"
+  },
+  "kinds": {
+    "invoice": "Invoice",
+    "receipt": "Receipt",
+    "letter": "Letter",
+    "contract": "Contract",
+    "statement": "Statement",
+    "payslip": "Payslip",
+    "tax_notice": "Tax notice",
+    "certificate": "Certificate",
+    "school_report": "School report",
+    "form": "Form",
+    "insurance_policy": "Insurance policy",
+    "report": "Report",
+    "other": "Other"
+  },
+  "flags": {
+    "heading": "Worth a second look",
+    "places_one": "Marked [unleserlich] in {{count}} place in the text.",
+    "places_few": "Marked [unleserlich] in {{count}} places in the text.",
+    "places_other": "Marked [unleserlich] in {{count}} places in the text.",
+    "iban_checksum": {
+      "label": "IBAN doesn't add up",
+      "help": "The IBAN fails its checksum, so a character was probably misread. Compare it with the scan before you transfer any money."
+    },
+    "future_date": {
+      "label": "Date is in the future",
+      "help": "The document date lies ahead of today. It may have been misread; check it against the scan."
+    },
+    "date_missing": {
+      "label": "No date found",
+      "help": "No document date could be found. Add one so the document lands in the right year."
+    },
+    "unreadable": {
+      "label": "Partly hard to read",
+      "help": "Parts of the scan were too blurred, dark or cut off to read reliably. The text and details may have gaps. A sharper scan would help."
+    },
+    "handwriting": {
+      "label": "Contains handwriting",
+      "help": "Handwriting is read less reliably than print. Check names, numbers and amounts."
+    },
+    "new_correspondent": {
+      "label": "New sender",
+      "help": "This sender was not in your archive yet and has been added. If you already have it under another spelling, pick that one in the details or merge the two in Settings."
+    },
+    "no_category": {
+      "label": "No category fits",
+      "help": "None of your categories matched. Choose one in the details, or add a fitting category in Settings."
+    }
+  },
+  "errors": {
+    "invalid_password": "That password is not right.",
+    "too_many_attempts": "Too many wrong passwords. Try again in a few minutes.",
+    "weak_password": "The password needs at least 8 characters.",
+    "setup_done": "A password has already been set. Please sign in.",
+    "unauthorized": "You have been signed out. Please sign in again.",
+    "not_found": "That could not be found. It may have been deleted.",
+    "duplicate_name": "That name is already in use.",
+    "unsupported_file": "Only PDFs and photos can be added.",
+    "no_api_key": "No API key is set on the server, so documents cannot be read yet.",
+    "bad_request": "That request was not valid.",
+    "network": "The server cannot be reached. Check your connection.",
+    "unknown": "Something went wrong."
+  }
+}

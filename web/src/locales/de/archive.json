@@ -1,0 +1,53 @@
+{
+  "title": "Archiv",
+  "searchPlaceholder": "Nach Wort, Name oder Nummer suchen",
+  "searchLabel": "Dokumente durchsuchen",
+  "clearSearch": "Suche leeren",
+  "count_one": "{{count}} Dokument",
+  "count_few": "{{count}} Dokumente",
+  "count_other": "{{count}} Dokumente",
+  "resultsFor_one": "{{count}} Treffer für „{{q}}“",
+  "resultsFor_few": "{{count}} Treffer für „{{q}}“",
+  "resultsFor_other": "{{count}} Treffer für „{{q}}“",
+  "stillInInbox": "Im Eingang",
+  "columns": {
+    "date": "Datum",
+    "document": "Dokument",
+    "kind": "Art",
+    "category": "Kategorie",
+    "amount": "Betrag"
+  },
+  "filters": {
+    "category": "Kategorie",
+    "correspondent": "Absender",
+    "kind": "Art",
+    "year": "Jahr",
+    "allCategories": "Alle Kategorien",
+    "allCorrespondents": "Alle Absender",
+    "allKinds": "Alle Arten",
+    "allYears": "Alle Jahre",
+    "clear": "Filter zurücksetzen"
+  },
+  "sort": {
+    "label": "Sortieren nach",
+    "relevance": "Beste Treffer zuerst",
+    "date": "Dokumentdatum, neueste zuerst",
+    "newest": "Zuletzt hinzugefügt",
+    "oldest": "Zuerst hinzugefügt",
+    "title": "Titel, A bis Z"
+  },
+  "paging": {
+    "label": "Seiten",
+    "previous": "Zurück",
+    "next": "Weiter",
+    "status": "Seite {{page}} von {{pages}}"
+  },
+  "empty": {
+    "title": "Das Archiv ist leer",
+    "body": "Was du im Eingang ablegst, wird hier aufbewahrt und lässt sich nach jedem Wort durchsuchen.",
+    "toInbox": "Zum Eingang",
+    "noMatchTitle": "Nichts gefunden",
+    "noMatchSearch": "Zu „{{q}}“ gibt es keine Treffer. Versuche es mit weniger oder anderen Wörtern.",
+    "noMatchFilters": "Kein abgelegtes Dokument passt zu diesen Filtern."
+  }
+}

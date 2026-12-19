@@ -1,0 +1,70 @@
+import { api, queryString } from './client'
+import type {
+  AuthState,
+  Category,
+  CategoryInput,
+  Correspondent,
+  CreatedToken,
+  DocState,
+  DocumentDetail,
+  DocumentList,
+  DocumentPatch,
+  DocumentQuery,
+  Facets,
+  IngestResult,
+  IngestToken,
+  ModelInfo,
+  Settings,
+  SettingsPatch,
+} from './types'
+
+export const authApi = {
+  state: () => api.get<AuthState>('/auth/state'),
+  setup: (password: string) => api.post('/auth/setup', { password }),
+  login: (password: string) => api.post('/auth/login', { password }),
+  logout: () => api.post('/auth/logout'),
+  changePassword: (current: string, next: string) => api.post('/auth/password', { current, next }),
+}
+
+export const documentsApi = {
+  list: (q: DocumentQuery) => api.get<DocumentList>(`/documents${queryString({ ...q })}`),
+  get: (id: number) => api.get<DocumentDetail>(`/documents/${id}`),
+  patch: (id: number, patch: DocumentPatch) => api.patch<DocumentDetail>(`/documents/${id}`, patch),
+  setState: (ids: number[], state: DocState) => api.post('/documents/state', { ids, state }),
+  remove: (id: number) => api.delete(`/documents/${id}`),
+  reread: (id: number) => api.post(`/documents/${id}/reread`),
+  retry: (id: number) => api.post(`/documents/${id}/retry`),
+  ingest: (files: File[]) => {
+    const form = new FormData()
+    for (const file of files) form.append('file', file, file.name)
+    return api.post<IngestResult>('/ingest', form)
+  },
+}
+
+/** URLs for things the browser loads directly (the session cookie authenticates them). */
+export const documentUrls = {
+  file: (id: number, download = false) => `/api/documents/${id}/file${download ? '?download=1' : ''}`,
+  pageImage: (id: number, n: number) => `/api/documents/${id}/pages/${n}/image`,
+  pageThumb: (id: number, n: number) => `/api/documents/${id}/pages/${n}/thumb`,
+}
+
+export const catalogApi = {
+  categories: () => api.get<Category[]>('/categories'),
+  createCategory: (input: CategoryInput) => api.post<Category>('/categories', input),
+  updateCategory: (id: number, input: Partial<CategoryInput>) => api.patch<Category>(`/categories/${id}`, input),
+  deleteCategory: (id: number) => api.delete(`/categories/${id}`),
+  correspondents: () => api.get<Correspondent[]>('/correspondents'),
+  renameCorrespondent: (id: number, name: string) => api.patch<Correspondent>(`/correspondents/${id}`, { name }),
+  mergeCorrespondent: (id: number, intoId: number) => api.post(`/correspondents/${id}/merge`, { intoId }),
+  deleteCorrespondent: (id: number) => api.delete(`/correspondents/${id}`),
+  facets: () => api.get<Facets>('/facets'),
+}
+
+export const settingsApi = {
+  get: () => api.get<Settings>('/settings'),
+  patch: (patch: SettingsPatch) => api.patch<Settings>('/settings', patch),
+  models: () => api.get<ModelInfo[]>('/models'),
+  tokens: () => api.get<IngestToken[]>('/tokens'),
+  createToken: (name: string) => api.post<CreatedToken>('/tokens', { name }),
+  deleteToken: (id: number) => api.delete(`/tokens/${id}`),
+}

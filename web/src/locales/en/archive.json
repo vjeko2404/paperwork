@@ -1,0 +1,53 @@
+{
+  "title": "Archive",
+  "searchPlaceholder": "Search by any word, name or number",
+  "searchLabel": "Search documents",
+  "clearSearch": "Clear search",
+  "count_one": "{{count}} document",
+  "count_few": "{{count}} documents",
+  "count_other": "{{count}} documents",
+  "resultsFor_one": "{{count}} result for “{{q}}”",
+  "resultsFor_few": "{{count}} results for “{{q}}”",
+  "resultsFor_other": "{{count}} results for “{{q}}”",
+  "stillInInbox": "In the inbox",
+  "columns": {
+    "date": "Date",
+    "document": "Document",
+    "kind": "Kind",
+    "category": "Category",
+    "amount": "Amount"
+  },
+  "filters": {
+    "category": "Category",
+    "correspondent": "Sender",
+    "kind": "Kind",
+    "year": "Year",
+    "allCategories": "All categories",
+    "allCorrespondents": "All senders",
+    "allKinds": "All kinds",
+    "allYears": "All years",
+    "clear": "Clear filters"
+  },
+  "sort": {
+    "label": "Sort by",
+    "relevance": "Best match first",
+    "date": "Document date, newest first",
+    "newest": "Added most recently",
+    "oldest": "Added longest ago",
+    "title": "Title, A to Z"
+  },
+  "paging": {
+    "label": "Pages",
+    "previous": "Previous",
+    "next": "Next",
+    "status": "Page {{page}} of {{pages}}"
+  },
+  "empty": {
+    "title": "The archive is empty",
+    "body": "Documents you file from the inbox are kept here, searchable by every word in them.",
+    "toInbox": "Go to the inbox",
+    "noMatchTitle": "Nothing found",
+    "noMatchSearch": "Nothing matches “{{q}}”. Try fewer or different words.",
+    "noMatchFilters": "No filed document matches these filters."
+  }
+}

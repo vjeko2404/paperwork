@@ -1,0 +1,161 @@
+{
+  "title": "Einstellungen",
+  "saved": "Gespeichert.",
+  "documentCount_one": "{{count}} Dokument",
+  "documentCount_few": "{{count}} Dokumente",
+  "documentCount_other": "{{count}} Dokumente",
+  "reading": {
+    "title": "Lesen",
+    "description": "Jedes neue Dokument wird von einem KI-Modell über OpenRouter gelesen. Es schreibt den Text ab und füllt die Angaben aus.",
+    "keyOk": "Der API-Schlüssel ist hinterlegt.",
+    "keyOkHint": "Er wird in der Umgebung des Servers gesetzt, nicht hier.",
+    "keyMissing": "Es ist kein API-Schlüssel hinterlegt, deshalb können Dokumente nicht gelesen werden.",
+    "keyMissingHint": "Trage den OpenRouter-Schlüssel in der Umgebung des Servers ein und starte den Server neu. Hier lässt er sich absichtlich nicht eingeben.",
+    "readingModel": "Lesemodell",
+    "readingModelHint": "Liest jedes neue Dokument. Ein schnelles, günstiges Modell ist hier richtig.",
+    "rereadModel": "Modell für das erneute Lesen",
+    "rereadModelHint": "Wird nur genutzt, wenn du ein Dokument neu lesen lässt. Wähle ein stärkeres.",
+    "price": "{{input}} Eingabe, {{output}} Ausgabe pro Million Tokens",
+    "other": "Anderes … (Modell-ID eintippen)",
+    "fromList": "Aus Liste wählen",
+    "idPlaceholder": "anbieter/modellname",
+    "noList": "Die Modellliste ist nicht verfügbar. Tippe die Modell-ID so ein, wie OpenRouter sie schreibt.",
+    "notSet": "Nicht festgelegt"
+  },
+  "profile": {
+    "title": "Über dich",
+    "description": "Ein paar Sätze über deinen Haushalt helfen dem Modell, deine Post zu verstehen.",
+    "label": "Wem die Dokumente gehören",
+    "hint": "Wer im Haushalt lebt, Arbeitgeber, Banken, Versicherungen: alles, was du auch einer neuen Assistenz erzählen würdest. Der Text geht mit jedem Dokument an das Modell. Lass also weg, was du nicht teilen möchtest.",
+    "placeholder": "Wir sind eine vierköpfige Familie. Eine Person ist angestellt bei …, die andere selbstständig. Unsere Hausbank ist …"
+  },
+  "categories": {
+    "title": "Kategorien",
+    "description": "Die Ordner deines Archivs. Das Modell legt jedes Dokument in den Ordner, dessen Beschreibung am besten passt.",
+    "empty": "Noch keine Kategorien. Lege ein paar an, etwa Wohnen, Steuern oder Gesundheit.",
+    "add": "Kategorie hinzufügen",
+    "newTitle": "Neue Kategorie",
+    "editTitle": "Kategorie bearbeiten",
+    "editNamed": "{{name}} bearbeiten",
+    "name": "Name",
+    "descriptionLabel": "Was hierher gehört",
+    "descriptionHint": "Das Modell liest diese Beschreibung, um zu entscheiden, was in die Kategorie kommt. Je konkreter sie ist, desto besser wird sortiert.",
+    "descriptionPlaceholder": "z. B. Alles rund um die Wohnung: Miete, Nebenkosten, Strom, Internet, Hausratversicherung",
+    "noDescription": "Noch keine Beschreibung. Das Modell kann sich nur am Namen orientieren.",
+    "color": "Farbe",
+    "colors": {
+      "none": "Keine",
+      "rust": "Rostrot",
+      "ochre": "Ocker",
+      "olive": "Oliv",
+      "green": "Grün",
+      "teal": "Petrol",
+      "blue": "Blau",
+      "violet": "Violett",
+      "rose": "Altrosa",
+      "grey": "Grau"
+    },
+    "deleteTitle": "„{{name}}“ löschen?",
+    "deleteBody_one": "{{count}} Dokument liegt in dieser Kategorie. Es bleibt in deinem Archiv, nur ohne Kategorie.",
+    "deleteBody_few": "{{count}} Dokumente liegen in dieser Kategorie. Sie bleiben in deinem Archiv, nur ohne Kategorie.",
+    "deleteBody_other": "{{count}} Dokumente liegen in dieser Kategorie. Sie bleiben in deinem Archiv, nur ohne Kategorie."
+  },
+  "correspondents": {
+    "title": "Absender",
+    "description": "Die Firmen, Ämter und Personen, von denen deine Dokumente kommen. Das Modell legt neue an, sobald sie auftauchen; hier räumst du auf.",
+    "empty": "Noch keine Absender. Sie erscheinen, sobald Dokumente gelesen werden.",
+    "search": "Absender suchen",
+    "noMatch": "Kein Absender passt.",
+    "showAll": "Alle anzeigen ({{count}})",
+    "showFewer": "Weniger anzeigen",
+    "editNamed": "{{name}} bearbeiten",
+    "name": "Name",
+    "rename": "Umbenennen",
+    "mergeLabel": "Mit einem anderen Absender zusammenführen",
+    "mergeHint": "Für einen Absender, der unter zwei Schreibweisen gelandet ist. Alle Dokumente von „{{name}}“ wandern zum gewählten Absender, und „{{name}}“ wird entfernt.",
+    "mergeChoose": "Absender wählen …",
+    "merge": "Zusammenführen",
+    "mergeInto": "Mit {{into}} zusammenführen",
+    "merged": "„{{name}}“ wurde mit „{{into}}“ zusammengeführt.",
+    "delete": "Absender löschen",
+    "deleteHint_one": "Gelöscht wird nur der Absender. Sein {{count}} Dokument bleibt im Archiv, ohne Absender.",
+    "deleteHint_few": "Gelöscht wird nur der Absender. Seine {{count}} Dokumente bleiben im Archiv, ohne Absender.",
+    "deleteHint_other": "Gelöscht wird nur der Absender. Seine {{count}} Dokumente bleiben im Archiv, ohne Absender.",
+    "deleteConfirm": "Ja, löschen",
+    "deleted": "„{{name}}“ wurde gelöscht."
+  },
+  "tokens": {
+    "title": "iPhone & Tokens",
+    "description": "Schicke Scans vom Handy direkt in den Eingang. Jedes Gerät bekommt ein eigenes Token, das du jederzeit widerrufen kannst.",
+    "empty": "Noch keine Tokens.",
+    "nameLabel": "Neues Token für",
+    "namePlaceholder": "z. B. Mein iPhone",
+    "create": "Token erstellen",
+    "created": "Erstellt am {{date}}",
+    "lastUsed": "zuletzt genutzt am {{date}}",
+    "neverUsed": "noch nie genutzt",
+    "revoke": "Widerrufen",
+    "revokeNamed": "{{name}} widerrufen",
+    "revokeTitle": "„{{name}}“ widerrufen?",
+    "revokeBody": "Das Gerät mit diesem Token kann dann keine Dokumente mehr schicken. Ein neues Token kannst du jederzeit erstellen.",
+    "createdTitle": "Dein neues Token",
+    "createdBody": "Das ist das Token für „{{name}}“. Kopiere es jetzt: Es wird nur dieses eine Mal angezeigt.",
+    "createdHeader": "Im Kurzbefehl gehört es so in den Authorization-Header:",
+    "createdDone": "Ich habe es kopiert"
+  },
+  "shortcut": {
+    "title": "iPhone-Kurzbefehl einrichten",
+    "intro": "Mit Apples Kurzbefehle-App scannst du ein Dokument mit einem Tipp und schickst es hierher. Die Einrichtung dauert einmalig etwa fünf Minuten.",
+    "variantLabel": "Art des Kurzbefehls",
+    "steps": {
+      "token": "Erstelle oben ein Token und halte es bereit. Du fügst es in Schritt 4 ein.",
+      "create": "Öffne auf dem iPhone die App „Kurzbefehle“, tippe auf + für einen neuen Kurzbefehl und gib ihm einen Namen, zum Beispiel „Scan zu Paperwork“.",
+      "request": "Füge die Aktion „Inhalte von URL abrufen“ (englisch: Get Contents of URL) hinzu, tippe auf den Pfeil, um die Optionen einzublenden, und stelle sie so ein:",
+      "notify": "Optional: Füge die Aktion „Mitteilung anzeigen“ (Show Notification) mit einem Text wie „An Paperwork gesendet“ hinzu. So siehst du, dass es geklappt hat."
+    },
+    "request": {
+      "url": "URL",
+      "method": "Methode",
+      "headers": "Header",
+      "headersHint": "Lege einen Header an. Füge dein Token hinter „Bearer“ ein, mit einem Leerzeichen dazwischen.",
+      "tokenPlaceholder": "<dein Token>",
+      "body": "Haupttext anfordern (Request Body)",
+      "bodyValue": "Formular (Form)",
+      "field": "Lege ein Feld vom Typ „Datei“ an:"
+    },
+    "scan": {
+      "tab": "Mit der Kamera scannen",
+      "about": "Ein Symbol auf dem Home-Bildschirm, das den Dokumentenscanner öffnet und das Ergebnis abschickt.",
+      "input": "Füge die Aktion „Dokument scannen“ (Scan Document) hinzu, danach die Aktion „PDF erstellen“ (Make PDF). Die erste öffnet den Kamerascanner, die zweite macht aus allen gescannten Seiten eine PDF.",
+      "fileValue": "PDF (das Ergebnis von „PDF erstellen“)",
+      "finish": "Tippe auf die ⓘ-Taste und wähle „Zum Home-Bildschirm“. Ab dann: Symbol antippen, Seiten scannen, auf „Sichern“ tippen. Kurz darauf liegt das Dokument in deinem Eingang."
+    },
+    "share": {
+      "tab": "Aus anderen Apps teilen",
+      "about": "Ein Eintrag im Teilen-Menü, für PDFs und Fotos, die du schon in Dateien, Mail oder Fotos hast.",
+      "input": "Tippe auf die ⓘ-Taste und schalte „Im Share-Sheet anzeigen“ ein. Beschränke in der Zeile „Empfangen“ ganz oben im Kurzbefehl die Eingabe auf PDFs und Bilder.",
+      "fileValue": "Kurzbefehleingabe (Shortcut Input)",
+      "finish": "Fertig. Tippe in einer beliebigen App auf „Teilen“ und wähle deinen Kurzbefehl. Sollen mehrere Fotos ein Dokument werden, füge vor „Inhalte von URL abrufen“ die Aktion „PDF erstellen“ ein und nimm deren Ergebnis als Datei."
+    }
+  },
+  "appearance": {
+    "title": "Sprache & Darstellung",
+    "description": "Die Sprache wird mit deinem Archiv gespeichert. Hell oder dunkel merkt sich jedes Gerät für sich.",
+    "theme": "Darstellung",
+    "themes": {
+      "system": "Wie das Gerät",
+      "light": "Hell",
+      "dark": "Dunkel"
+    }
+  },
+  "account": {
+    "title": "Passwort & Abmelden",
+    "description": "Ein Passwort schützt das ganze Archiv.",
+    "current": "Aktuelles Passwort",
+    "next": "Neues Passwort",
+    "repeat": "Neues Passwort wiederholen",
+    "change": "Passwort ändern",
+    "changed": "Passwort geändert.",
+    "signOut": "Abmelden"
+  }
+}

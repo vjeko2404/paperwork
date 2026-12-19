@@ -1,0 +1,53 @@
+{
+  "title": "Arhiva",
+  "searchPlaceholder": "Traži po riječi, imenu ili broju",
+  "searchLabel": "Pretraži dokumente",
+  "clearSearch": "Očisti pretragu",
+  "count_one": "{{count}} dokument",
+  "count_few": "{{count}} dokumenta",
+  "count_other": "{{count}} dokumenata",
+  "resultsFor_one": "{{count}} rezultat za „{{q}}“",
+  "resultsFor_few": "{{count}} rezultata za „{{q}}“",
+  "resultsFor_other": "{{count}} rezultata za „{{q}}“",
+  "stillInInbox": "U pristiglom",
+  "columns": {
+    "date": "Datum",
+    "document": "Dokument",
+    "kind": "Vrsta",
+    "category": "Kategorija",
+    "amount": "Iznos"
+  },
+  "filters": {
+    "category": "Kategorija",
+    "correspondent": "Pošiljatelj",
+    "kind": "Vrsta",
+    "year": "Godina",
+    "allCategories": "Sve kategorije",
+    "allCorrespondents": "Svi pošiljatelji",
+    "allKinds": "Sve vrste",
+    "allYears": "Sve godine",
+    "clear": "Poništi filtre"
+  },
+  "sort": {
+    "label": "Poredaj po",
+    "relevance": "Najbolji rezultati prvo",
+    "date": "Datum dokumenta, najnoviji prvo",
+    "newest": "Zadnje dodano",
+    "oldest": "Prvo dodano",
+    "title": "Naslov, A do Ž"
+  },
+  "paging": {
+    "label": "Stranice",
+    "previous": "Prethodna",
+    "next": "Sljedeća",
+    "status": "Stranica {{page}} od {{pages}}"
+  },
+  "empty": {
+    "title": "Arhiva je prazna",
+    "body": "Ovdje se čuva ono što arhiviraš iz pristiglog, a pretraživati možeš po svakoj riječi.",
+    "toInbox": "Idi na pristiglo",
+    "noMatchTitle": "Ništa nije pronađeno",
+    "noMatchSearch": "Nema rezultata za „{{q}}“. Pokušaj s manje riječi ili s drugim riječima.",
+    "noMatchFilters": "Nijedan arhivirani dokument ne odgovara ovim filtrima."
+  }
+}

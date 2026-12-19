@@ -1,0 +1,28 @@
+{
+  "title": "Eingang",
+  "waiting_one": "{{count}} Dokument wartet",
+  "waiting_few": "{{count}} Dokumente warten",
+  "waiting_other": "{{count}} Dokumente warten",
+  "reading_one": "{{count}} wird gelesen",
+  "reading_few": "{{count}} werden gelesen",
+  "reading_other": "{{count}} werden gelesen",
+  "fileAll": "Alle ablegen ({{count}})",
+  "more_one": "{{count}} weiteres Dokument wird hier nicht angezeigt.",
+  "more_few": "{{count}} weitere Dokumente werden hier nicht angezeigt.",
+  "more_other": "{{count}} weitere Dokumente werden hier nicht angezeigt.",
+  "row": {
+    "queued": "Wartet darauf, gelesen zu werden …",
+    "reading": "Wird gelesen …",
+    "failed": "Konnte nicht gelesen werden",
+    "retry": "Erneut versuchen"
+  },
+  "empty": {
+    "welcomeTitle": "Noch nichts da",
+    "welcomeBody": "Füge dein erstes Dokument hinzu. Es wird gelesen, benannt und einsortiert und wartet dann hier, bis du es durchgesehen und abgelegt hast.",
+    "clearTitle": "Alles abgelegt",
+    "clearBody": "Hier wartet nichts auf dich. Neue Dokumente landen hier, bis du sie ablegst.",
+    "dropHint": "Du kannst Dateien auch einfach in dieses Fenster ziehen.",
+    "phoneHint": "Auf dem iPhone schickt ein Kurzbefehl Scans direkt hierher.",
+    "phoneLink": "Jetzt einrichten"
+  }
+}

@@ -1,0 +1,161 @@
+{
+  "title": "Postavke",
+  "saved": "Spremljeno.",
+  "documentCount_one": "{{count}} dokument",
+  "documentCount_few": "{{count}} dokumenta",
+  "documentCount_other": "{{count}} dokumenata",
+  "reading": {
+    "title": "Čitanje",
+    "description": "Svaki novi dokument čita AI model putem OpenRoutera. Prepisuje tekst i ispunjava podatke.",
+    "keyOk": "API ključ je postavljen.",
+    "keyOkHint": "Postavlja se u okruženju poslužitelja, ne ovdje.",
+    "keyMissing": "API ključ nije postavljen pa se dokumenti ne mogu čitati.",
+    "keyMissingHint": "Dodaj OpenRouter ključ u okruženje poslužitelja i ponovno ga pokreni. Ovdje se namjerno ne može upisati.",
+    "readingModel": "Model za čitanje",
+    "readingModelHint": "Čita svaki novi dokument. Brz i povoljan model ovdje je pravi izbor.",
+    "rereadModel": "Model za ponovno čitanje",
+    "rereadModelHint": "Koristi se samo kad zatražiš ponovno čitanje dokumenta. Odaberi jači.",
+    "price": "{{input}} ulaz, {{output}} izlaz po milijun tokena",
+    "other": "Drugi… (upiši ID modela)",
+    "fromList": "Odaberi s popisa",
+    "idPlaceholder": "pružatelj/naziv-modela",
+    "noList": "Popis modela nije dostupan. Upiši ID modela onako kako ga piše OpenRouter.",
+    "notSet": "Nije postavljeno"
+  },
+  "profile": {
+    "title": "O tebi",
+    "description": "Nekoliko rečenica o tvom kućanstvu pomaže modelu da razumije tvoju poštu.",
+    "label": "Kome dokumenti pripadaju",
+    "hint": "Tko živi u kućanstvu, poslodavci, banke, osiguranja: sve što bi rekao i novom asistentu. Tekst se šalje modelu uz svaki dokument, pa izostavi ono što ne želiš dijeliti.",
+    "placeholder": "Mi smo četveročlana obitelj. Jedno od nas zaposleno je u …, drugo je samozaposleno. Naša glavna banka je …"
+  },
+  "categories": {
+    "title": "Kategorije",
+    "description": "Mape tvoje arhive. Model svaki dokument stavlja u onu čiji opis najbolje odgovara.",
+    "empty": "Još nema kategorija. Dodaj nekoliko, na primjer Stanovanje, Porezi ili Zdravlje.",
+    "add": "Dodaj kategoriju",
+    "newTitle": "Nova kategorija",
+    "editTitle": "Uredi kategoriju",
+    "editNamed": "Uredi {{name}}",
+    "name": "Naziv",
+    "descriptionLabel": "Što ovamo pripada",
+    "descriptionHint": "Model čita ovaj opis kako bi odlučio što ide u kategoriju. Što je opis konkretniji, to je razvrstavanje bolje.",
+    "descriptionPlaceholder": "npr. Sve oko stana: najamnina, režije, struja, internet, osiguranje kućanstva",
+    "noDescription": "Još nema opisa. Model se može osloniti samo na naziv.",
+    "color": "Boja",
+    "colors": {
+      "none": "Bez boje",
+      "rust": "Hrđa",
+      "ochre": "Oker",
+      "olive": "Maslinasta",
+      "green": "Zelena",
+      "teal": "Tirkizna",
+      "blue": "Plava",
+      "violet": "Ljubičasta",
+      "rose": "Ružičasta",
+      "grey": "Siva"
+    },
+    "deleteTitle": "Obrisati „{{name}}“?",
+    "deleteBody_one": "U ovoj je kategoriji {{count}} dokument. Ostaje u arhivi, samo bez kategorije.",
+    "deleteBody_few": "U ovoj su kategoriji {{count}} dokumenta. Ostaju u arhivi, samo bez kategorije.",
+    "deleteBody_other": "U ovoj je kategoriji {{count}} dokumenata. Ostaju u arhivi, samo bez kategorije."
+  },
+  "correspondents": {
+    "title": "Pošiljatelji",
+    "description": "Tvrtke, uredi i ljudi od kojih stižu tvoji dokumenti. Model dodaje nove čim se pojave; ovdje ih dovodiš u red.",
+    "empty": "Još nema pošiljatelja. Pojavit će se kako se dokumenti budu čitali.",
+    "search": "Traži pošiljatelje",
+    "noMatch": "Nijedan pošiljatelj ne odgovara.",
+    "showAll": "Prikaži sve ({{count}})",
+    "showFewer": "Prikaži manje",
+    "editNamed": "Uredi {{name}}",
+    "name": "Naziv",
+    "rename": "Preimenuj",
+    "mergeLabel": "Spoji s drugim pošiljateljem",
+    "mergeHint": "Za pošiljatelja koji je završio pod dva različita naziva. Svi dokumenti pošiljatelja „{{name}}“ prelaze odabranom pošiljatelju, a „{{name}}“ se uklanja.",
+    "mergeChoose": "Odaberi pošiljatelja…",
+    "merge": "Spoji",
+    "mergeInto": "Spoji s: {{into}}",
+    "merged": "„{{name}}“ je spojen s „{{into}}“.",
+    "delete": "Obriši pošiljatelja",
+    "deleteHint_one": "Briše se samo pošiljatelj. Njegov {{count}} dokument ostaje u arhivi, bez pošiljatelja.",
+    "deleteHint_few": "Briše se samo pošiljatelj. Njegova {{count}} dokumenta ostaju u arhivi, bez pošiljatelja.",
+    "deleteHint_other": "Briše se samo pošiljatelj. Njegovih {{count}} dokumenata ostaje u arhivi, bez pošiljatelja.",
+    "deleteConfirm": "Da, obriši",
+    "deleted": "„{{name}}“ je obrisan."
+  },
+  "tokens": {
+    "title": "iPhone i tokeni",
+    "description": "Šalji skenove s mobitela ravno u pristiglo. Svaki uređaj dobiva vlastiti token koji možeš opozvati u bilo kojem trenutku.",
+    "empty": "Još nema tokena.",
+    "nameLabel": "Novi token za",
+    "namePlaceholder": "npr. Moj iPhone",
+    "create": "Izradi token",
+    "created": "Izrađen {{date}}",
+    "lastUsed": "zadnji put korišten {{date}}",
+    "neverUsed": "nikad korišten",
+    "revoke": "Opozovi",
+    "revokeNamed": "Opozovi {{name}}",
+    "revokeTitle": "Opozvati „{{name}}“?",
+    "revokeBody": "Uređaj s ovim tokenom više neće moći slati dokumente. Novi token možeš izraditi kad god želiš.",
+    "createdTitle": "Tvoj novi token",
+    "createdBody": "Ovo je token za „{{name}}“. Kopiraj ga sada: prikazuje se samo ovaj jedan put.",
+    "createdHeader": "U prečacu se ovako upisuje u zaglavlje Authorization:",
+    "createdDone": "Kopirao sam ga"
+  },
+  "shortcut": {
+    "title": "Postavi prečac na iPhoneu",
+    "intro": "Uz Appleovu aplikaciju Prečaci jednim dodirom skeniraš dokument i šalješ ga ovamo. Postavljanje traje oko pet minuta, i to samo jednom.",
+    "variantLabel": "Vrsta prečaca",
+    "steps": {
+      "token": "Gore izradi token i drži ga pri ruci. Zalijepit ćeš ga u 4. koraku.",
+      "create": "Na iPhoneu otvori aplikaciju Prečaci, dodirni + za novi prečac i daj mu ime, na primjer „Sken u Paperwork“.",
+      "request": "Dodaj radnju „Dohvati sadržaj URL-a“ (engleski: Get Contents of URL), dodirni strelicu da se prikažu opcije i postavi ih ovako:",
+      "notify": "Neobavezno: dodaj radnju „Prikaži obavijest“ (Show Notification) s tekstom poput „Poslano u Paperwork“, da vidiš da je uspjelo."
+    },
+    "request": {
+      "url": "URL",
+      "method": "Metoda",
+      "headers": "Zaglavlja",
+      "headersHint": "Dodaj jedno zaglavlje. Svoj token zalijepi iza riječi „Bearer“, s razmakom između.",
+      "tokenPlaceholder": "<tvoj token>",
+      "body": "Tijelo zahtjeva (Request Body)",
+      "bodyValue": "Obrazac (Form)",
+      "field": "Dodaj jedno polje vrste Datoteka:"
+    },
+    "scan": {
+      "tab": "Skeniraj kamerom",
+      "about": "Ikona na početnom zaslonu koja otvara skener dokumenata i šalje rezultat.",
+      "input": "Dodaj radnju „Skeniraj dokument“ (Scan Document), a zatim radnju „Izradi PDF“ (Make PDF). Prva otvara skener kamere, a druga sve skenirane stranice pretvara u jedan PDF.",
+      "fileValue": "PDF (rezultat radnje „Izradi PDF“)",
+      "finish": "Dodirni tipku ⓘ i odaberi „Dodaj na početni zaslon“. Otada: dodirni ikonu, skeniraj stranice, dodirni „Spremi“. Trenutak kasnije dokument je u pristiglom."
+    },
+    "share": {
+      "tab": "Dijeli iz drugih aplikacija",
+      "about": "Stavka u izborniku dijeljenja, za PDF-ove i fotografije koje već imaš u Datotekama, Mailu ili Fotografijama.",
+      "input": "Dodirni tipku ⓘ i uključi „Prikaži u listu dijeljenja“ (Show in Share Sheet). U retku „Primi“ na vrhu prečaca ograniči unos na PDF-ove i slike.",
+      "fileValue": "Unos prečaca (Shortcut Input)",
+      "finish": "Gotovo. U bilo kojoj aplikaciji dodirni Dijeli i odaberi svoj prečac. Ako više fotografija treba postati jedan dokument, prije radnje „Dohvati sadržaj URL-a“ dodaj radnju „Izradi PDF“ i kao datoteku uzmi njezin rezultat."
+    }
+  },
+  "appearance": {
+    "title": "Jezik i izgled",
+    "description": "Jezik se sprema zajedno s arhivom. Svijetli ili tamni izgled pamti svaki uređaj za sebe.",
+    "theme": "Izgled",
+    "themes": {
+      "system": "Kao uređaj",
+      "light": "Svijetli",
+      "dark": "Tamni"
+    }
+  },
+  "account": {
+    "title": "Lozinka i odjava",
+    "description": "Jedna lozinka štiti cijelu arhivu.",
+    "current": "Trenutačna lozinka",
+    "next": "Nova lozinka",
+    "repeat": "Ponovi novu lozinku",
+    "change": "Promijeni lozinku",
+    "changed": "Lozinka je promijenjena.",
+    "signOut": "Odjavi se"
+  }
+}

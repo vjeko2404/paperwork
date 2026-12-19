@@ -1,0 +1,101 @@
+{
+  "back": "Back",
+  "tabs": {
+    "label": "View",
+    "scan": "Scan",
+    "details": "Details",
+    "text": "Text"
+  },
+  "pages": {
+    "pageOf": "Page {{n}} of {{total}}",
+    "imageAlt": "Scan of page {{n}} of {{total}}",
+    "showText": "Show the text of this page",
+    "showScan": "Show this page in the scan"
+  },
+  "text": {
+    "heading": "Text",
+    "hint": "Read from the scan. This is the text that search looks through.",
+    "hintExact": "Taken unchanged from the PDF's own text. This is the text that search looks through.",
+    "empty": "No text was read from this document.",
+    "blankPage": "No text on this page.",
+    "notYet": "The text appears here once the document has been read."
+  },
+  "reading": {
+    "title": "This document is being read",
+    "queued": "This document is waiting to be read",
+    "body": "It usually takes less than a minute. The details appear here on their own."
+  },
+  "failed": {
+    "title": "This document could not be read",
+    "retry": "Try again"
+  },
+  "missing": {
+    "title": "Document not found",
+    "body": "It may have been deleted.",
+    "toInbox": "Go to the inbox"
+  },
+  "facts": {
+    "heading": "Details",
+    "autosave": "Changes are saved automatically",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "notSet": "Not set",
+    "title": "Title",
+    "kind": "Kind",
+    "category": "Category",
+    "noCategory": "No category",
+    "correspondent": "Sender",
+    "documentDate": "Document date",
+    "datePlaceholder": "dd.mm.yyyy",
+    "invalidDate": "Enter the date as dd.mm.yyyy.",
+    "amount": "Amount",
+    "invalidAmount": "Enter a number, such as 1234.56.",
+    "currency": "Currency",
+    "direction": "This amount is",
+    "directions": {
+      "owe": "To pay: you owe it",
+      "receive": "Coming in: you receive it",
+      "info": "For information only"
+    },
+    "amountLabel": "What the amount is",
+    "amountLabelPlaceholder": "e.g. Total due, Refund, Net pay",
+    "dueDate": "Due date",
+    "action": "What to do",
+    "actionPlaceholder": "e.g. Pay, Reply, Sign and return",
+    "recipient": "Addressed to",
+    "references": "Reference numbers",
+    "notes": "Your notes",
+    "notesPlaceholder": "Anything you want to remember about this document"
+  },
+  "actions": {
+    "reread": "Read again",
+    "rereadHint": "Read again with the stronger model",
+    "moveBack": "Move back to inbox",
+    "movedBack": "Moved back to the inbox.",
+    "download": "Download PDF",
+    "delete": "Delete"
+  },
+  "reread": {
+    "title": "Read this document again?",
+    "body": "The stronger model reads the scan from scratch. It is slower, but better with poor scans, handwriting and complicated tables. Use it when the details or the text came out wrong.",
+    "cost": "It costs a little more than the first reading, usually a few cents. Title, details and text are replaced by the new result, so corrections you made by hand may be lost.",
+    "model": "Model: {{model}}",
+    "confirm": "Read again",
+    "started": "Reading again. This can take a minute."
+  },
+  "delete": {
+    "title": "Delete this document?",
+    "body": "“{{title}}” is removed for good, together with its scan and its text. This cannot be undone.",
+    "confirm": "Delete for good",
+    "done": "Document deleted."
+  },
+  "readInfo": {
+    "model": "Read by {{model}}",
+    "mode": {
+      "text": "from the text in the PDF",
+      "vision": "from the page images"
+    },
+    "cost": "cost {{cost}}",
+    "added": "added {{date}}"
+  }
+}

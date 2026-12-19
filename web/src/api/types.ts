@@ -1,0 +1,185 @@
+// The API contract, as agreed with the backend. JSON is camelCase; dates are ISO
+// `YYYY-MM-DD`, timestamps ISO UTC.
+
+export const KINDS = [
+  'invoice',
+  'receipt',
+  'letter',
+  'contract',
+  'statement',
+  'payslip',
+  'tax_notice',
+  'certificate',
+  'school_report',
+  'form',
+  'insurance_policy',
+  'report',
+  'other',
+] as const
+export type Kind = (typeof KINDS)[number]
+
+export type FlagCode =
+  | 'iban_checksum'
+  | 'future_date'
+  | 'date_missing'
+  | 'unreadable'
+  | 'handwriting'
+  | 'new_correspondent'
+  | 'no_category'
+
+export interface Flag {
+  code: FlagCode
+  detail: string | null
+}
+
+export type DocStatus = 'queued' | 'processing' | 'ready' | 'failed'
+export type DocState = 'inbox' | 'filed'
+export type AmountDirection = 'owe' | 'receive' | 'info'
+
+export interface DocumentSummary {
+  id: number
+  title: string | null
+  originalName: string
+  status: DocStatus
+  error: string | null
+  state: DocState
+  kind: Kind | null
+  correspondent: { id: number; name: string } | null
+  category: { id: number; name: string; color: string | null } | null
+  documentDate: string | null
+  amount: number | null
+  currency: string | null
+  /** owe = you pay, receive = you get, info = neither (e.g. a balance). */
+  amountDirection: AmountDirection | null
+  dueDate: string | null
+  action: string | null
+  summary: string | null
+  pageCount: number
+  flags: Flag[]
+  createdAt: string
+  /** Only when searching: plain text with the match wrapped in <mark>…</mark>. */
+  snippet?: string | null
+}
+
+export interface DocumentDetail extends DocumentSummary {
+  recipient: string | null
+  language: string | null
+  amountLabel: string | null
+  references: { label: string; value: string }[]
+  notes: string | null
+  readMode: 'text' | 'vision' | null
+  readModel: string | null
+  readAt: string | null
+  costUsd: number | null
+  pages: { n: number; markdown: string }[]
+}
+
+export interface DocumentPatch {
+  title?: string | null
+  kind?: Kind | null
+  /** A name; the server finds or creates the correspondent. null clears it. */
+  correspondent?: string | null
+  categoryId?: number | null
+  recipient?: string | null
+  documentDate?: string | null
+  amount?: number | null
+  currency?: string | null
+  amountDirection?: AmountDirection | null
+  amountLabel?: string | null
+  dueDate?: string | null
+  action?: string | null
+  notes?: string | null
+  state?: DocState
+}
+
+export type DocSort = 'newest' | 'oldest' | 'date' | 'title'
+
+export interface DocumentQuery {
+  state?: DocState
+  q?: string
+  categoryId?: number
+  correspondentId?: number
+  kind?: Kind
+  year?: number
+  sort?: DocSort
+  limit?: number
+  offset?: number
+}
+
+export interface DocumentList {
+  items: DocumentSummary[]
+  total: number
+}
+
+export interface IngestResult {
+  documents: { id: number; duplicate: boolean }[]
+}
+
+export interface Category {
+  id: number
+  name: string
+  description: string | null
+  color: string | null
+  count: number
+}
+
+export interface CategoryInput {
+  name: string
+  description: string | null
+  color: string | null
+}
+
+export interface Correspondent {
+  id: number
+  name: string
+  count: number
+}
+
+export interface Facets {
+  inbox: number
+  filed: number
+  processing: number
+  failed: number
+  kinds: { kind: Kind; count: number }[]
+  years: { year: number; count: number }[]
+}
+
+export type Language = 'en' | 'de' | 'hr'
+
+export interface Settings {
+  readingModel: string
+  rereadModel: string
+  profile: string
+  language: Language
+  apiKeyConfigured: boolean
+}
+
+export type SettingsPatch = Partial<Pick<Settings, 'readingModel' | 'rereadModel' | 'profile' | 'language'>>
+
+export interface ModelInfo {
+  id: string
+  name: string
+  /** USD per million tokens. */
+  inputPrice: number
+  outputPrice: number
+}
+
+export interface IngestToken {
+  id: number
+  name: string
+  prefix: string
+  createdAt: string
+  lastUsedAt: string | null
+}
+
+export interface CreatedToken {
+  id: number
+  name: string
+  /** The full token; the server shows it only once. */
+  token: string
+}
+
+export interface AuthState {
+  setupNeeded: boolean
+  authenticated: boolean
+}

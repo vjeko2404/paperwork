@@ -1,0 +1,28 @@
+{
+  "title": "Inbox",
+  "waiting_one": "{{count}} document waiting",
+  "waiting_few": "{{count}} documents waiting",
+  "waiting_other": "{{count}} documents waiting",
+  "reading_one": "{{count}} being read",
+  "reading_few": "{{count}} being read",
+  "reading_other": "{{count}} being read",
+  "fileAll": "File all ({{count}})",
+  "more_one": "{{count}} more document is not shown here.",
+  "more_few": "{{count}} more documents are not shown here.",
+  "more_other": "{{count}} more documents are not shown here.",
+  "row": {
+    "queued": "Waiting to be read…",
+    "reading": "Being read…",
+    "failed": "Could not be read",
+    "retry": "Try again"
+  },
+  "empty": {
+    "welcomeTitle": "Nothing here yet",
+    "welcomeBody": "Add your first document. It is read, named and sorted, then waits here for you to look it over and file it.",
+    "clearTitle": "All filed",
+    "clearBody": "Nothing is waiting for you. New documents land here until you file them.",
+    "dropHint": "You can also drop files anywhere in this window.",
+    "phoneHint": "On an iPhone, a Shortcut sends scans straight here.",
+    "phoneLink": "Set it up"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "Paperwork",
+  "short_name": "Paperwork",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6f3ec",
+  "theme_color": "#1f5c55",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

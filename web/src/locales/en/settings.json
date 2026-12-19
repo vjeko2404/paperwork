@@ -1,0 +1,161 @@
+{
+  "title": "Settings",
+  "saved": "Saved.",
+  "documentCount_one": "{{count}} document",
+  "documentCount_few": "{{count}} documents",
+  "documentCount_other": "{{count}} documents",
+  "reading": {
+    "title": "Reading",
+    "description": "Every new document is read by an AI model through OpenRouter. It transcribes the text and fills in the details.",
+    "keyOk": "The API key is in place.",
+    "keyOkHint": "It is set in the server's environment, not here.",
+    "keyMissing": "No API key is set, so documents cannot be read.",
+    "keyMissingHint": "Add the OpenRouter key to the server's environment and restart the server. On purpose, it cannot be entered here.",
+    "readingModel": "Reading model",
+    "readingModelHint": "Reads every new document. A fast, inexpensive model is the right choice.",
+    "rereadModel": "Model for reading again",
+    "rereadModelHint": "Used only when you ask for a document to be read again. Choose a stronger one.",
+    "price": "{{input}} in, {{output}} out per million tokens",
+    "other": "Other… (type a model ID)",
+    "fromList": "Choose from list",
+    "idPlaceholder": "provider/model-name",
+    "noList": "The model list is not available. Type the model's ID as OpenRouter writes it.",
+    "notSet": "Not set"
+  },
+  "profile": {
+    "title": "About you",
+    "description": "A few sentences about your household help the model understand your mail.",
+    "label": "Who the documents belong to",
+    "hint": "Who lives in the household, employers, banks, insurers: whatever you would tell a new assistant. It is sent to the model with every document, so leave out anything you would not want to share.",
+    "placeholder": "We are a family of four. One of us is employed at …, the other is self-employed. Our main bank is …"
+  },
+  "categories": {
+    "title": "Categories",
+    "description": "The folders of your archive. The model puts each document into the one whose description fits best.",
+    "empty": "No categories yet. Add a few, such as Home, Taxes or Health.",
+    "add": "Add category",
+    "newTitle": "New category",
+    "editTitle": "Edit category",
+    "editNamed": "Edit {{name}}",
+    "name": "Name",
+    "descriptionLabel": "What belongs here",
+    "descriptionHint": "The model reads this description to decide what goes into the category. The more concrete it is, the better the sorting.",
+    "descriptionPlaceholder": "e.g. Everything about the flat: rent, utilities, electricity, internet, household insurance",
+    "noDescription": "No description yet. The model has only the name to go by.",
+    "color": "Colour",
+    "colors": {
+      "none": "None",
+      "rust": "Rust",
+      "ochre": "Ochre",
+      "olive": "Olive",
+      "green": "Green",
+      "teal": "Teal",
+      "blue": "Blue",
+      "violet": "Violet",
+      "rose": "Rose",
+      "grey": "Grey"
+    },
+    "deleteTitle": "Delete “{{name}}”?",
+    "deleteBody_one": "{{count}} document is in this category. It stays in your archive, just without a category.",
+    "deleteBody_few": "{{count}} documents are in this category. They stay in your archive, just without a category.",
+    "deleteBody_other": "{{count}} documents are in this category. They stay in your archive, just without a category."
+  },
+  "correspondents": {
+    "title": "Senders",
+    "description": "The companies, offices and people your documents come from. The model adds new ones as it meets them; this is where you tidy up.",
+    "empty": "No senders yet. They appear as documents are read.",
+    "search": "Search senders",
+    "noMatch": "No sender matches.",
+    "showAll": "Show all ({{count}})",
+    "showFewer": "Show fewer",
+    "editNamed": "Edit {{name}}",
+    "name": "Name",
+    "rename": "Rename",
+    "mergeLabel": "Merge into another sender",
+    "mergeHint": "For one sender that ended up under two spellings. All documents of “{{name}}” move to the sender you choose, and “{{name}}” is removed.",
+    "mergeChoose": "Choose a sender…",
+    "merge": "Merge",
+    "mergeInto": "Merge into {{into}}",
+    "merged": "“{{name}}” was merged into “{{into}}”.",
+    "delete": "Delete sender",
+    "deleteHint_one": "Deleting removes only the sender. Its {{count}} document stays in the archive, without a sender.",
+    "deleteHint_few": "Deleting removes only the sender. Its {{count}} documents stay in the archive, without a sender.",
+    "deleteHint_other": "Deleting removes only the sender. Its {{count}} documents stay in the archive, without a sender.",
+    "deleteConfirm": "Yes, delete",
+    "deleted": "“{{name}}” was deleted."
+  },
+  "tokens": {
+    "title": "iPhone & tokens",
+    "description": "Send scans from your phone straight to the inbox. Each device gets its own token, which you can revoke at any time.",
+    "empty": "No tokens yet.",
+    "nameLabel": "New token for",
+    "namePlaceholder": "e.g. My iPhone",
+    "create": "Create token",
+    "created": "Created {{date}}",
+    "lastUsed": "last used {{date}}",
+    "neverUsed": "never used",
+    "revoke": "Revoke",
+    "revokeNamed": "Revoke {{name}}",
+    "revokeTitle": "Revoke “{{name}}”?",
+    "revokeBody": "The device using this token can no longer send documents. You can create a new token at any time.",
+    "createdTitle": "Your new token",
+    "createdBody": "This is the token for “{{name}}”. Copy it now: it is shown only this once.",
+    "createdHeader": "In the Shortcut, it goes into the Authorization header like this:",
+    "createdDone": "I have copied it"
+  },
+  "shortcut": {
+    "title": "Set up the iPhone Shortcut",
+    "intro": "With Apple's Shortcuts app, one tap scans a document and sends it here. Setting it up takes about five minutes, once.",
+    "variantLabel": "Kind of shortcut",
+    "steps": {
+      "token": "Create a token above and keep it at hand. You will paste it in step 4.",
+      "create": "On the iPhone, open the Shortcuts app, tap + for a new shortcut and give it a name, for example “Scan to Paperwork”.",
+      "request": "Add the action “Get Contents of URL”, tap the arrow to show its options, and set them like this:",
+      "notify": "Optional: add the action “Show Notification” with a text such as “Sent to Paperwork”, so you can see that it worked."
+    },
+    "request": {
+      "url": "URL",
+      "method": "Method",
+      "headers": "Headers",
+      "headersHint": "Add one header. Paste your token after “Bearer”, with a space in between.",
+      "tokenPlaceholder": "<your token>",
+      "body": "Request Body",
+      "bodyValue": "Form",
+      "field": "Add one field of the type File:"
+    },
+    "scan": {
+      "tab": "Scan with the camera",
+      "about": "An icon on your Home Screen that opens the document scanner and sends off the result.",
+      "input": "Add the action “Scan Document”, then the action “Make PDF”. The first opens the camera scanner, the second turns all scanned pages into one PDF.",
+      "fileValue": "PDF (the result of “Make PDF”)",
+      "finish": "Tap the ⓘ button and choose “Add to Home Screen”. From then on: tap the icon, scan the pages, tap Save. A moment later the document is in your inbox."
+    },
+    "share": {
+      "tab": "Share from other apps",
+      "about": "An entry in the Share menu, for PDFs and photos you already have in Files, Mail or Photos.",
+      "input": "Tap the ⓘ button and switch on “Show in Share Sheet”. In the “Receive” line at the top of the shortcut, limit the input to PDFs and Images.",
+      "fileValue": "Shortcut Input",
+      "finish": "Done. In any app, tap Share and choose your shortcut. To send several photos as one document, add the action “Make PDF” before “Get Contents of URL” and use its result as the file."
+    }
+  },
+  "appearance": {
+    "title": "Language & appearance",
+    "description": "The language is saved with your archive. Light or dark is remembered on each device.",
+    "theme": "Appearance",
+    "themes": {
+      "system": "Like the device",
+      "light": "Light",
+      "dark": "Dark"
+    }
+  },
+  "account": {
+    "title": "Password & sign-out",
+    "description": "One password protects the whole archive.",
+    "current": "Current password",
+    "next": "New password",
+    "repeat": "Repeat new password",
+    "change": "Change password",
+    "changed": "Password changed.",
+    "signOut": "Sign out"
+  }
+}

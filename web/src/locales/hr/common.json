@@ -1,0 +1,112 @@
+{
+  "appName": "Paperwork",
+  "loading": "Učitavanje…",
+  "loadFailed": "Učitavanje nije uspjelo.",
+  "tryAgain": "Pokušaj ponovno",
+  "save": "Spremi",
+  "cancel": "Odustani",
+  "close": "Zatvori",
+  "delete": "Obriši",
+  "edit": "Uredi",
+  "undo": "Poništi",
+  "copy": "Kopiraj",
+  "copied": "Kopirano",
+  "language": "Jezik",
+  "nav": {
+    "label": "Glavna navigacija",
+    "inbox": "Pristiglo",
+    "archive": "Arhiva",
+    "settings": "Postavke"
+  },
+  "upload": {
+    "addShort": "Dodaj",
+    "add": "Dodaj dokumente",
+    "railHint": "ili samo dovuci datoteke bilo gdje",
+    "dropTitle": "Ispusti za dodavanje",
+    "dropHint": "Svaki PDF postaje zaseban dokument. Fotografije ispuštene zajedno postaju stranice jednog dokumenta.",
+    "added_one": "{{count}} dokument je dodan. Upravo se čita.",
+    "added_few": "{{count}} dokumenta su dodana. Upravo se čitaju.",
+    "added_other": "{{count}} dokumenata je dodano. Upravo se čitaju.",
+    "duplicates_one": "{{count}} dokument već postoji i preskočen je.",
+    "duplicates_few": "{{count}} dokumenta već postoje i preskočena su.",
+    "duplicates_other": "{{count}} dokumenata već postoji i preskočeno je.",
+    "skipped_one": "{{count}} datoteka je izostavljena: čitaju se samo PDF, JPEG i PNG.",
+    "skipped_few": "{{count}} datoteke su izostavljene: čitaju se samo PDF, JPEG i PNG.",
+    "skipped_other": "{{count}} datoteka je izostavljeno: čitaju se samo PDF, JPEG i PNG."
+  },
+  "doc": {
+    "file": "Arhiviraj",
+    "filedToast_one": "{{count}} dokument je arhiviran.",
+    "filedToast_few": "{{count}} dokumenta su arhivirana.",
+    "filedToast_other": "{{count}} dokumenata je arhivirano.",
+    "due": "Dospijeva {{date}}",
+    "wasDue": "Dospjelo {{date}}"
+  },
+  "direction": {
+    "owe": "Za platiti",
+    "receive": "Primaš"
+  },
+  "kinds": {
+    "invoice": "Račun",
+    "receipt": "Priznanica",
+    "letter": "Pismo",
+    "contract": "Ugovor",
+    "statement": "Izvadak",
+    "payslip": "Platna lista",
+    "tax_notice": "Porezno rješenje",
+    "certificate": "Potvrda",
+    "school_report": "Svjedodžba",
+    "form": "Obrazac",
+    "insurance_policy": "Polica osiguranja",
+    "report": "Izvješće",
+    "other": "Ostalo"
+  },
+  "flags": {
+    "heading": "Vrijedi još jednom pogledati",
+    "places_one": "Označeno s [unleserlich] na {{count}} mjestu u tekstu.",
+    "places_few": "Označeno s [unleserlich] na {{count}} mjesta u tekstu.",
+    "places_other": "Označeno s [unleserlich] na {{count}} mjesta u tekstu.",
+    "iban_checksum": {
+      "label": "IBAN nije ispravan",
+      "help": "Kontrolni broj IBAN-a se ne slaže, pa je vjerojatno neki znak pogrešno pročitan. Usporedi ga sa skenom prije nego što uplatiš novac."
+    },
+    "future_date": {
+      "label": "Datum je u budućnosti",
+      "help": "Datum dokumenta je nakon današnjeg dana. Možda je pogrešno pročitan; usporedi ga sa skenom."
+    },
+    "date_missing": {
+      "label": "Datum nije pronađen",
+      "help": "Datum dokumenta nije pronađen. Upiši ga kako bi dokument završio u pravoj godini."
+    },
+    "unreadable": {
+      "label": "Djelomično teško čitljivo",
+      "help": "Dijelovi skena bili su previše mutni, tamni ili odrezani da bi se pouzdano pročitali. Tekst i podaci mogu imati praznine. Pomogao bi oštriji sken."
+    },
+    "handwriting": {
+      "label": "Sadrži rukopis",
+      "help": "Rukopis se čita manje pouzdano od tiska. Provjeri imena, brojeve i iznose."
+    },
+    "new_correspondent": {
+      "label": "Novi pošiljatelj",
+      "help": "Ovog pošiljatelja još nije bilo u tvojoj arhivi pa je dodan. Ako ga već imaš pod drugačijim nazivom, odaberi taj u podacima ili ih spoji u postavkama."
+    },
+    "no_category": {
+      "label": "Nijedna kategorija ne odgovara",
+      "help": "Nijedna od tvojih kategorija nije odgovarala. Odaberi jednu u podacima ili u postavkama dodaj prikladnu."
+    }
+  },
+  "errors": {
+    "invalid_password": "Lozinka nije točna.",
+    "too_many_attempts": "Previše pogrešnih lozinki. Pokušajte ponovno za nekoliko minuta.",
+    "weak_password": "Lozinka mora imati najmanje 8 znakova.",
+    "setup_done": "Lozinka je već postavljena. Prijavi se.",
+    "unauthorized": "Odjavljen si. Prijavi se ponovno.",
+    "not_found": "To nije pronađeno. Možda je obrisano.",
+    "duplicate_name": "Taj naziv već postoji.",
+    "unsupported_file": "Mogu se dodati samo PDF-ovi i fotografije.",
+    "no_api_key": "Na poslužitelju nije postavljen API ključ pa se dokumenti još ne mogu čitati.",
+    "bad_request": "Zahtjev nije bio ispravan.",
+    "network": "Poslužitelj nije dostupan. Provjeri vezu.",
+    "unknown": "Nešto je pošlo po zlu."
+  }
+}

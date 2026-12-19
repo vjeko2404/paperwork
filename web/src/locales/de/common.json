@@ -1,0 +1,112 @@
+{
+  "appName": "Paperwork",
+  "loading": "Wird geladen …",
+  "loadFailed": "Das konnte nicht geladen werden.",
+  "tryAgain": "Erneut versuchen",
+  "save": "Speichern",
+  "cancel": "Abbrechen",
+  "close": "Schließen",
+  "delete": "Löschen",
+  "edit": "Bearbeiten",
+  "undo": "Rückgängig",
+  "copy": "Kopieren",
+  "copied": "Kopiert",
+  "language": "Sprache",
+  "nav": {
+    "label": "Hauptnavigation",
+    "inbox": "Eingang",
+    "archive": "Archiv",
+    "settings": "Einstellungen"
+  },
+  "upload": {
+    "addShort": "Hinzufügen",
+    "add": "Dokumente hinzufügen",
+    "railHint": "oder Dateien einfach hineinziehen",
+    "dropTitle": "Zum Hinzufügen loslassen",
+    "dropHint": "Jede PDF wird ein eigenes Dokument. Fotos, die du zusammen ablegst, werden die Seiten eines Dokuments.",
+    "added_one": "{{count}} Dokument hinzugefügt. Es wird gerade gelesen.",
+    "added_few": "{{count}} Dokumente hinzugefügt. Sie werden gerade gelesen.",
+    "added_other": "{{count}} Dokumente hinzugefügt. Sie werden gerade gelesen.",
+    "duplicates_one": "{{count}} Dokument war schon vorhanden und wurde übersprungen.",
+    "duplicates_few": "{{count}} Dokumente waren schon vorhanden und wurden übersprungen.",
+    "duplicates_other": "{{count}} Dokumente waren schon vorhanden und wurden übersprungen.",
+    "skipped_one": "{{count}} Datei wurde ausgelassen: Gelesen werden nur PDF, JPEG und PNG.",
+    "skipped_few": "{{count}} Dateien wurden ausgelassen: Gelesen werden nur PDF, JPEG und PNG.",
+    "skipped_other": "{{count}} Dateien wurden ausgelassen: Gelesen werden nur PDF, JPEG und PNG."
+  },
+  "doc": {
+    "file": "Ablegen",
+    "filedToast_one": "Im Archiv abgelegt.",
+    "filedToast_few": "{{count}} Dokumente abgelegt.",
+    "filedToast_other": "{{count}} Dokumente abgelegt.",
+    "due": "Fällig am {{date}}",
+    "wasDue": "War fällig am {{date}}"
+  },
+  "direction": {
+    "owe": "Zu zahlen",
+    "receive": "Du erhältst"
+  },
+  "kinds": {
+    "invoice": "Rechnung",
+    "receipt": "Quittung",
+    "letter": "Brief",
+    "contract": "Vertrag",
+    "statement": "Kontoauszug",
+    "payslip": "Gehaltsabrechnung",
+    "tax_notice": "Steuerbescheid",
+    "certificate": "Bescheinigung",
+    "school_report": "Schulzeugnis",
+    "form": "Formular",
+    "insurance_policy": "Versicherungsschein",
+    "report": "Bericht",
+    "other": "Sonstiges"
+  },
+  "flags": {
+    "heading": "Bitte kurz prüfen",
+    "places_one": "An {{count}} Stelle im Text mit [unleserlich] markiert.",
+    "places_few": "An {{count}} Stellen im Text mit [unleserlich] markiert.",
+    "places_other": "An {{count}} Stellen im Text mit [unleserlich] markiert.",
+    "iban_checksum": {
+      "label": "IBAN stimmt nicht",
+      "help": "Die Prüfziffer der IBAN passt nicht, vermutlich wurde ein Zeichen falsch gelesen. Vergleiche sie mit dem Scan, bevor du Geld überweist."
+    },
+    "future_date": {
+      "label": "Datum liegt in der Zukunft",
+      "help": "Das Dokumentdatum liegt nach dem heutigen Tag. Möglicherweise wurde es falsch gelesen; vergleiche es mit dem Scan."
+    },
+    "date_missing": {
+      "label": "Kein Datum gefunden",
+      "help": "Es wurde kein Dokumentdatum gefunden. Trage eines ein, damit das Dokument im richtigen Jahr landet."
+    },
+    "unreadable": {
+      "label": "Teilweise schwer lesbar",
+      "help": "Teile des Scans waren zu unscharf, zu dunkel oder abgeschnitten. Text und Angaben können Lücken haben. Ein schärferer Scan würde helfen."
+    },
+    "handwriting": {
+      "label": "Enthält Handschrift",
+      "help": "Handschrift wird weniger zuverlässig gelesen als Gedrucktes. Prüfe Namen, Nummern und Beträge."
+    },
+    "new_correspondent": {
+      "label": "Neuer Absender",
+      "help": "Dieser Absender war noch nicht in deinem Archiv und wurde neu angelegt. Gibt es ihn schon in anderer Schreibweise, wähle ihn in den Angaben aus oder führe beide in den Einstellungen zusammen."
+    },
+    "no_category": {
+      "label": "Keine Kategorie passt",
+      "help": "Keine deiner Kategorien hat gepasst. Wähle eine in den Angaben aus oder lege in den Einstellungen eine passende an."
+    }
+  },
+  "errors": {
+    "invalid_password": "Das Passwort stimmt nicht.",
+    "too_many_attempts": "Zu viele falsche Passwörter. Bitte in ein paar Minuten erneut versuchen.",
+    "weak_password": "Das Passwort braucht mindestens 8 Zeichen.",
+    "setup_done": "Es wurde bereits ein Passwort festgelegt. Bitte melde dich an.",
+    "unauthorized": "Du wurdest abgemeldet. Bitte melde dich erneut an.",
+    "not_found": "Das wurde nicht gefunden. Vielleicht wurde es gelöscht.",
+    "duplicate_name": "Diesen Namen gibt es schon.",
+    "unsupported_file": "Nur PDFs und Fotos können hinzugefügt werden.",
+    "no_api_key": "Auf dem Server ist kein API-Schlüssel hinterlegt, deshalb können Dokumente noch nicht gelesen werden.",
+    "bad_request": "Diese Anfrage war ungültig.",
+    "network": "Der Server ist nicht erreichbar. Prüfe deine Verbindung.",
+    "unknown": "Etwas ist schiefgelaufen."
+  }
+}

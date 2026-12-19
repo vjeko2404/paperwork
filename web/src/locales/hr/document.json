@@ -1,0 +1,101 @@
+{
+  "back": "Natrag",
+  "tabs": {
+    "label": "Prikaz",
+    "scan": "Sken",
+    "details": "Podaci",
+    "text": "Tekst"
+  },
+  "pages": {
+    "pageOf": "Stranica {{n}} od {{total}}",
+    "imageAlt": "Sken stranice {{n}} od {{total}}",
+    "showText": "Prikaži tekst ove stranice",
+    "showScan": "Prikaži ovu stranicu u skenu"
+  },
+  "text": {
+    "heading": "Tekst",
+    "hint": "Pročitano sa skena. Ovo je tekst koji pretraga pretražuje.",
+    "hintExact": "Preuzeto nepromijenjeno iz teksta samog PDF-a. Ovo je tekst koji pretraga pretražuje.",
+    "empty": "Iz ovog dokumenta nije pročitan nikakav tekst.",
+    "blankPage": "Na ovoj stranici nema teksta.",
+    "notYet": "Tekst će se pojaviti ovdje čim dokument bude pročitan."
+  },
+  "reading": {
+    "title": "Ovaj se dokument upravo čita",
+    "queued": "Ovaj dokument čeka na čitanje",
+    "body": "Obično traje manje od minute. Podaci će se ovdje pojaviti sami."
+  },
+  "failed": {
+    "title": "Ovaj dokument nije bilo moguće pročitati",
+    "retry": "Pokušaj ponovno"
+  },
+  "missing": {
+    "title": "Dokument nije pronađen",
+    "body": "Možda je obrisan.",
+    "toInbox": "Idi na pristiglo"
+  },
+  "facts": {
+    "heading": "Podaci",
+    "autosave": "Promjene se spremaju automatski",
+    "saving": "Spremanje…",
+    "saved": "Spremljeno",
+    "notSet": "Nije navedeno",
+    "title": "Naslov",
+    "kind": "Vrsta",
+    "category": "Kategorija",
+    "noCategory": "Bez kategorije",
+    "correspondent": "Pošiljatelj",
+    "documentDate": "Datum dokumenta",
+    "datePlaceholder": "dd.mm.gggg",
+    "invalidDate": "Upiši datum u obliku dd.mm.gggg.",
+    "amount": "Iznos",
+    "invalidAmount": "Upiši broj, na primjer 1234,56.",
+    "currency": "Valuta",
+    "direction": "Ovaj iznos je",
+    "directions": {
+      "owe": "Za platiti: ti ga duguješ",
+      "receive": "Priljev: ti ga primaš",
+      "info": "Samo informativno"
+    },
+    "amountLabel": "Na što se iznos odnosi",
+    "amountLabelPlaceholder": "npr. Ukupno za platiti, Povrat, Neto plaća",
+    "dueDate": "Rok plaćanja",
+    "action": "Što treba učiniti",
+    "actionPlaceholder": "npr. Platiti, Odgovoriti, Potpisati i vratiti",
+    "recipient": "Naslovljeno na",
+    "references": "Brojevi i oznake",
+    "notes": "Tvoje bilješke",
+    "notesPlaceholder": "Sve što želiš zapamtiti o ovom dokumentu"
+  },
+  "actions": {
+    "reread": "Pročitaj ponovno",
+    "rereadHint": "Pročitaj ponovno jačim modelom",
+    "moveBack": "Vrati u pristiglo",
+    "movedBack": "Vraćeno u pristiglo.",
+    "download": "Preuzmi PDF",
+    "delete": "Obriši"
+  },
+  "reread": {
+    "title": "Ponovno pročitati ovaj dokument?",
+    "body": "Jači model čita sken ispočetka. Sporiji je, ali se bolje snalazi s lošim skenovima, rukopisom i složenim tablicama. Koristi ga kad podaci ili tekst nisu ispali točni.",
+    "cost": "Stoji nešto više od prvog čitanja, obično nekoliko centi. Naslov, podaci i tekst zamjenjuju se novim rezultatom, pa se ručni ispravci mogu izgubiti.",
+    "model": "Model: {{model}}",
+    "confirm": "Pročitaj ponovno",
+    "started": "Čita se ponovno. To može potrajati minutu."
+  },
+  "delete": {
+    "title": "Obrisati ovaj dokument?",
+    "body": "„{{title}}“ se trajno uklanja, zajedno sa skenom i tekstom. To se ne može poništiti.",
+    "confirm": "Trajno obriši",
+    "done": "Dokument je obrisan."
+  },
+  "readInfo": {
+    "model": "Pročitao {{model}}",
+    "mode": {
+      "text": "iz teksta u PDF-u",
+      "vision": "sa slika stranica"
+    },
+    "cost": "trošak {{cost}}",
+    "added": "dodano {{date}}"
+  }
+}
