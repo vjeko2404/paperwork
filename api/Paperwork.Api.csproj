@@ -10,6 +10,7 @@
   <ItemGroup>
     <PackageReference Include="Dapper" Version="2.1.100" />
     <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.16" />
+    <PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.5.0" />
     <PackageReference Include="PDFsharp" Version="6.2.4" />
     <!-- PDFsharp pulls an old version of this; pinned to a patched one. -->
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.16" />

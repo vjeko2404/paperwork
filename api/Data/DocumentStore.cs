@@ -6,7 +6,27 @@ namespace Paperwork.Data;
 
 public record DocumentQuery(
     string? State, string? Q, long? CategoryId, long? CorrespondentId, string? Kind, int? Year,
-    string? Sort, int Limit, int Offset);
+    string? Sort, int Limit, int Offset)
+{
+    // What the assistant's tools ask by: a sender's name instead of its id, and date ranges.
+    /// <summary>Any sender whose name contains this.</summary>
+    public string? Correspondent { get; init; }
+    public string? DateFrom { get; init; }
+    public string? DateTo { get; init; }
+    public string? DueFrom { get; init; }
+    public string? DueTo { get; init; }
+    /// <summary>Leave out documents that are still waiting to be read, or failed.</summary>
+    public bool ReadyOnly { get; init; }
+    /// <summary>A search matches documents with any of the words instead of all of them.</summary>
+    public bool AnyWord { get; init; }
+}
+
+/// <summary>One line of a sum over document amounts: currencies and directions are never mixed.</summary>
+public record AmountSum(string? Group, string? Currency, string? Direction, int Documents, double Total);
+
+public record KindFacet(string Kind, int Count, int Filed);
+public record YearFacet(int Year, int Count, int Filed);
+public record Facets(int Inbox, int Filed, int Processing, int Failed, IReadOnlyList<KindFacet> Kinds, IReadOnlyList<YearFacet> Years);
 
 /// <summary>What the reading step learned about a document, ready to be stored.</summary>
 public record ReadingResult(
@@ -69,10 +89,64 @@ public class DocumentStore(Db db)
 
     public async Task<(IReadOnlyList<DocRow> Items, int Total)> List(DocumentQuery q)
     {
+        var (w, p, search) = Filter(q);
+        var from = search ? SearchSelect : Select;
+        var order = q.Sort switch
+        {
+            "oldest" => "d.created_at ASC, d.id ASC",
+            "date" => "d.document_date IS NULL, d.document_date DESC, d.id DESC",
+            "date_asc" => "d.document_date IS NULL, d.document_date ASC, d.id ASC",
+            "due" => "d.due_date IS NULL, d.due_date ASC, d.id ASC",
+            "title" => "COALESCE(d.title, d.original_name) COLLATE NOCASE ASC",
+            _ when search && string.IsNullOrEmpty(q.Sort) => "rank",
+            _ => "d.created_at DESC, d.id DESC",
+        };
+        p.Add("limit", Math.Clamp(q.Limit, 1, 500));
+        p.Add("offset", Math.Max(0, q.Offset));
+
+        using var c = db.Open();
+        var total = await c.ExecuteScalarAsync<int>($"SELECT COUNT(*) FROM {Source(search)}{w}", p);
+        var items = (await c.QueryAsync<DocRow>($"{from}{w} ORDER BY {order} LIMIT @limit OFFSET @offset", p)).ToList();
+        return (items, total);
+    }
+
+    /// <summary>Adds up the amounts of the documents a query matches, per group ("correspondent",
+    /// "category", "kind", "year", "month", anything else: one group), currency and direction.</summary>
+    public async Task<IReadOnlyList<AmountSum>> Sums(DocumentQuery q, string? groupBy)
+    {
+        var (w, p, search) = Filter(q);
+        var group = groupBy switch
+        {
+            "correspondent" => "c.name",
+            "category" => "k.name",
+            "kind" => "d.kind",
+            "year" => "substr(d.document_date, 1, 4)",
+            "month" => "substr(d.document_date, 1, 7)",
+            _ => "NULL",
+        };
+        using var c = db.Open();
+        return (await c.QueryAsync<(string? Group, string? Currency, string? Direction, int Documents, double Total)>(
+                $"""
+                SELECT {group}, d.currency, d.amount_direction, COUNT(*), SUM(d.amount)
+                FROM {Source(search)}
+                LEFT JOIN correspondents c ON c.id = d.correspondent_id
+                LEFT JOIN categories k ON k.id = d.category_id
+                {(w.Length > 0 ? w + " AND" : " WHERE")} d.amount IS NOT NULL
+                GROUP BY 1, 2, 3 ORDER BY 1, 2, 3
+                """, p))
+            .Select(r => new AmountSum(r.Group, r.Currency, r.Direction, r.Documents, r.Total)).ToList();
+    }
+
+    private static string Source(bool search) =>
+        search ? "documents_fts JOIN documents d ON d.id = documents_fts.rowid" : "documents d";
+
+    /// <summary>The WHERE clause (empty, or with its leading keyword) and parameters for a query,
+    /// and whether it searches, which decides the table to read from.</summary>
+    private static (string Where, DynamicParameters P, bool Search) Filter(DocumentQuery q)
+    {
         var where = new List<string>();
         var p = new DynamicParameters();
-        var fts = FtsQuery(q.Q);
-        var from = fts is null ? Select : SearchSelect;
+        var fts = FtsQuery(q.Q, q.AnyWord);
         if (fts is not null)
         {
             where.Add("documents_fts MATCH @fts");
@@ -87,28 +161,24 @@ public class DocumentStore(Db db)
         if (q.CorrespondentId is { } cor) { where.Add("d.correspondent_id = @cor"); p.Add("cor", cor); }
         if (!string.IsNullOrWhiteSpace(q.Kind)) { where.Add("d.kind = @kind"); p.Add("kind", q.Kind); }
         if (q.Year is { } year) { where.Add("substr(d.document_date, 1, 4) = @year"); p.Add("year", year.ToString("0000")); }
-
-        var w = where.Count > 0 ? " WHERE " + string.Join(" AND ", where) : "";
-        var order = q.Sort switch
+        if (!string.IsNullOrWhiteSpace(q.Correspondent))
         {
-            "oldest" => "d.created_at ASC, d.id ASC",
-            "date" => "d.document_date IS NULL, d.document_date DESC, d.id DESC",
-            "title" => "COALESCE(d.title, d.original_name) COLLATE NOCASE ASC",
-            _ when fts is not null && string.IsNullOrEmpty(q.Sort) => "rank",
-            _ => "d.created_at DESC, d.id DESC",
-        };
-        p.Add("limit", Math.Clamp(q.Limit, 1, 500));
-        p.Add("offset", Math.Max(0, q.Offset));
+            // name_key holds only a-z and 0-9, so the folded name needs no escaping for LIKE.
+            where.Add("d.correspondent_id IN (SELECT id FROM correspondents WHERE name_key LIKE @corKey)");
+            p.Add("corKey", CatalogStore.NameKey(q.Correspondent) is { Length: > 0 } key ? $"%{key}%" : "");
+        }
+        if (q.DateFrom is not null) { where.Add("d.document_date >= @dateFrom"); p.Add("dateFrom", q.DateFrom); }
+        if (q.DateTo is not null) { where.Add("d.document_date <= @dateTo"); p.Add("dateTo", q.DateTo); }
+        if (q.DueFrom is not null) { where.Add("d.due_date >= @dueFrom"); p.Add("dueFrom", q.DueFrom); }
+        if (q.DueTo is not null) { where.Add("d.due_date <= @dueTo"); p.Add("dueTo", q.DueTo); }
+        if (q.ReadyOnly) where.Add("d.status = 'ready'");
 
-        using var c = db.Open();
-        var countFrom = fts is not null ? "documents_fts JOIN documents d ON d.id = documents_fts.rowid" : "documents d";
-        var total = await c.ExecuteScalarAsync<int>($"SELECT COUNT(*) FROM {countFrom}{w}", p);
-        var items = (await c.QueryAsync<DocRow>($"{from}{w} ORDER BY {order} LIMIT @limit OFFSET @offset", p)).ToList();
-        return (items, total);
+        return (where.Count > 0 ? " WHERE " + string.Join(" AND ", where) : "", p, fts is not null);
     }
 
-    /// <summary>Turns what a person typed into a safe FTS5 query: every word must match, as a prefix.</summary>
-    private static string? FtsQuery(string? q)
+    /// <summary>Turns what a person typed into a safe FTS5 query: every word must match, as a prefix
+    /// (or, with anyWord, at least one of them).</summary>
+    private static string? FtsQuery(string? q, bool anyWord = false)
     {
         if (string.IsNullOrWhiteSpace(q))
             return null;
@@ -117,7 +187,7 @@ public class DocumentStore(Db db)
             .Where(w => w.Length > 0)
             .Select(w => $"\"{w}\"*")
             .ToList();
-        return words.Count == 0 ? null : string.Join(" ", words);
+        return words.Count == 0 ? null : string.Join(anyWord ? " OR " : " ", words);
     }
 
     public async Task SetStatus(long id, string status, string? error = null)
@@ -352,7 +422,7 @@ public class DocumentStore(Db db)
             .ToDictionary(r => r.Id, r => (r.Title, r.Pages));
     }
 
-    public async Task<object> Facets()
+    public async Task<Facets> Facets()
     {
         using var c = db.Open();
         var counts = await c.QuerySingleAsync<(int Inbox, int Filed, int Processing, int Failed)>(
@@ -366,11 +436,9 @@ public class DocumentStore(Db db)
             "SELECT kind, COUNT(*), SUM(state = 'filed') FROM documents WHERE kind IS NOT NULL GROUP BY kind ORDER BY COUNT(*) DESC");
         var years = await c.QueryAsync<(int Year, int Count, int Filed)>(
             "SELECT CAST(substr(document_date, 1, 4) AS INTEGER), COUNT(*), SUM(state = 'filed') FROM documents WHERE document_date IS NOT NULL GROUP BY 1 ORDER BY 1 DESC");
-        return new
-        {
+        return new Facets(
             counts.Inbox, counts.Filed, counts.Processing, counts.Failed,
-            Kinds = kinds.Select(k => new { k.Kind, k.Count, k.Filed }),
-            Years = years.Select(y => new { y.Year, y.Count, y.Filed }),
-        };
+            kinds.Select(k => new KindFacet(k.Kind, k.Count, k.Filed)).ToList(),
+            years.Select(y => new YearFacet(y.Year, y.Count, y.Filed)).ToList());
     }
 }

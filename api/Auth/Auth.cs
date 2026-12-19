@@ -40,13 +40,15 @@ public static class PasswordHasher
     }
 }
 
-public record IngestTokenDto(long Id, string Name, string Prefix, string CreatedAt, string? LastUsedAt);
+public record TokenDto(long Id, string Name, string Scope, string Prefix, string CreatedAt, string? LastUsedAt);
 
-/// <summary>One account, browser sessions, and the long-lived tokens the iPhone Shortcut uses.
-/// Only hashes of sessions and tokens are stored.</summary>
+/// <summary>One account, browser sessions, and the long-lived tokens: the iPhone Shortcut's
+/// (scope "ingest") and an assistant's (scope "read"). Only hashes of sessions and tokens are stored.</summary>
 public class AuthStore(Db db)
 {
     public const string Cookie = "pw_session";
+    public const string IngestScope = "ingest";
+    public const string ReadScope = "read";
     private static readonly TimeSpan SessionLifetime = TimeSpan.FromDays(60);
 
     // Slows down password guessing if the app is reachable from outside: 8 failures per 10 minutes.
@@ -136,21 +138,22 @@ public class AuthStore(Db db)
         MaxAge = SessionLifetime,
     };
 
-    public IReadOnlyList<IngestTokenDto> Tokens()
+    public IReadOnlyList<TokenDto> Tokens()
     {
         using var c = db.Open();
-        return c.Query<(long Id, string Name, string Prefix, string CreatedAt, string? LastUsedAt)>(
-                "SELECT id, name, prefix, created_at, last_used_at FROM ingest_tokens ORDER BY id DESC")
-            .Select(r => new IngestTokenDto(r.Id, r.Name, r.Prefix, r.CreatedAt, r.LastUsedAt)).ToList();
+        return c.Query<(long Id, string Name, string Scope, string Prefix, string CreatedAt, string? LastUsedAt)>(
+                "SELECT id, name, scope, prefix, created_at, last_used_at FROM ingest_tokens ORDER BY id DESC")
+            .Select(r => new TokenDto(r.Id, r.Name, r.Scope, r.Prefix, r.CreatedAt, r.LastUsedAt)).ToList();
     }
 
-    public (long Id, string Token) CreateToken(string name)
+    /// <summary>scope is "ingest" or "read". The prefix tells the two apart at a glance: pwk_ adds, pwr_ reads.</summary>
+    public (long Id, string Token) CreateToken(string name, string scope)
     {
-        var token = NewToken("pwk_");
+        var token = NewToken(scope == ReadScope ? "pwr_" : "pwk_");
         using var c = db.Open();
         var id = c.ExecuteScalar<long>(
-            "INSERT INTO ingest_tokens (name, token_hash, prefix, created_at) VALUES (@name, @h, @prefix, @now); SELECT last_insert_rowid();",
-            new { name, h = Sha(token), prefix = token[..10], now = Db.Now() });
+            "INSERT INTO ingest_tokens (name, token_hash, prefix, created_at, scope) VALUES (@name, @h, @prefix, @now, @scope); SELECT last_insert_rowid();",
+            new { name, h = Sha(token), prefix = token[..10], now = Db.Now(), scope });
         return (id, token);
     }
 
@@ -160,10 +163,12 @@ public class AuthStore(Db db)
         return c.Execute("DELETE FROM ingest_tokens WHERE id = @id", new { id }) > 0;
     }
 
-    public bool IngestTokenValid(string token)
+    /// <summary>What a token may do ("ingest" or "read"), or null when there is no such token. Notes the use.</summary>
+    public string? TokenScope(string token)
     {
         using var c = db.Open();
-        return c.Execute("UPDATE ingest_tokens SET last_used_at = @now WHERE token_hash = @h", new { h = Sha(token), now = Db.Now() }) > 0;
+        return c.QuerySingleOrDefault<string>(
+            "UPDATE ingest_tokens SET last_used_at = @now WHERE token_hash = @h RETURNING scope", new { h = Sha(token), now = Db.Now() });
     }
 
     private static string NewToken(string prefix) =>
@@ -172,8 +177,9 @@ public class AuthStore(Db db)
     private static string Sha(string token) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
 }
 
-/// <summary>Two ways in: the browser's session cookie (full access) or a bearer ingest token
-/// (may only add documents). The "scope" claim tells the policies which one it was.</summary>
+/// <summary>Three ways in: the browser's session cookie (full access), a bearer ingest token (may
+/// only add documents) or a bearer read token (may only read, and only through /mcp). The "scope"
+/// claim tells the policies which one it was.</summary>
 public class AuthHandler(
     IOptionsMonitor<AuthenticationSchemeOptions> options, ILoggerFactory logger, UrlEncoder encoder, AuthStore auth)
     : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)
@@ -181,6 +187,7 @@ public class AuthHandler(
     public const string SchemeName = "paperwork";
     public const string SessionPolicy = "session";
     public const string IngestPolicy = "ingest";
+    public const string ReadPolicy = "read";
 
     protected override Task<AuthenticateResult> HandleAuthenticateAsync()
     {
@@ -188,8 +195,8 @@ public class AuthHandler(
             return Task.FromResult(Ticket("session"));
 
         var header = Request.Headers.Authorization.ToString();
-        if (header.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase) && auth.IngestTokenValid(header[7..].Trim()))
-            return Task.FromResult(Ticket("ingest"));
+        if (header.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase) && auth.TokenScope(header[7..].Trim()) is { } scope)
+            return Task.FromResult(Ticket(scope));
 
         return Task.FromResult(AuthenticateResult.NoResult());
     }
@@ -203,12 +210,20 @@ public class AuthHandler(
     protected override Task HandleChallengeAsync(AuthenticationProperties properties)
     {
         Response.StatusCode = 401;
+        // MCP clients look for this header to learn that a bearer token is expected.
+        if (Request.Path.StartsWithSegments("/mcp"))
+            Response.Headers.WWWAuthenticate = "Bearer";
         return Response.WriteAsJsonAsync(new { error = "unauthorized", message = "Sign in first" });
     }
 
     protected override Task HandleForbiddenAsync(AuthenticationProperties properties)
     {
         Response.StatusCode = 403;
-        return Response.WriteAsJsonAsync(new { error = "unauthorized", message = "This token can only add documents" });
+        var message = Context.User.HasClaim("scope", AuthStore.ReadScope)
+            ? "This token can only read documents, through /mcp"
+            : Context.User.HasClaim("scope", AuthStore.IngestScope)
+                ? "This token can only add documents"
+                : "Not allowed here";
+        return Response.WriteAsJsonAsync(new { error = "unauthorized", message });
     }
 }

@@ -7,6 +7,7 @@ namespace Paperwork.Endpoints;
 public record PasswordBody(string? Password);
 public record ChangePasswordBody(string? Current, string? Next);
 public record NameBody(string? Name);
+public record TokenBody(string? Name, string? Scope);
 
 public static class AuthEndpoints
 {
@@ -54,14 +55,18 @@ public static class AuthEndpoints
             return Results.NoContent();
         });
 
-        // Tokens for the iPhone Shortcut. The token itself is shown once, at creation.
+        // Tokens for the iPhone Shortcut (scope "ingest", the default) and for an assistant that
+        // reads the archive (scope "read"). The token itself is shown once, at creation.
         api.MapGet("/tokens", (AuthStore auth) => auth.Tokens());
-        api.MapPost("/tokens", (NameBody body, AuthStore auth, ActivityLog activity) =>
+        api.MapPost("/tokens", (TokenBody body, AuthStore auth, ActivityLog activity) =>
         {
-            var name = string.IsNullOrWhiteSpace(body.Name) ? "iPhone" : body.Name.Trim();
-            var (id, token) = auth.CreateToken(name);
-            activity.Info("token_created", detail: new { name });
-            return new { id, name, token };
+            var scope = string.IsNullOrWhiteSpace(body.Scope) ? AuthStore.IngestScope : body.Scope.Trim();
+            if (scope is not (AuthStore.IngestScope or AuthStore.ReadScope))
+                throw ApiException.Bad("scope must be ingest or read");
+            var name = !string.IsNullOrWhiteSpace(body.Name) ? body.Name.Trim() : scope == AuthStore.ReadScope ? "Assistant" : "iPhone";
+            var (id, token) = auth.CreateToken(name, scope);
+            activity.Info("token_created", detail: new { name, scope });
+            return new { id, name, scope, token };
         });
         api.MapDelete("/tokens/{id:long}", (long id, AuthStore auth, ActivityLog activity) =>
         {

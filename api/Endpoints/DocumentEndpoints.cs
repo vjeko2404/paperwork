@@ -20,7 +20,7 @@ public static class DocumentEndpoints
             if (!request.HasFormContentType)
                 throw ApiException.Bad("Send the files as multipart form data, in a field named \"file\"");
             var form = await request.ReadFormAsync(ct);
-            var source = request.HttpContext.User.HasClaim("scope", "ingest") ? "phone" : "upload";
+            var source = request.HttpContext.User.HasClaim("scope", AuthStore.IngestScope) ? "phone" : "upload";
             var documents = await ingest.Ingest(form.Files.ToList(), source, ct);
             return new { documents };
         }).RequireAuthorization(AuthHandler.IngestPolicy).DisableAntiforgery();

@@ -1,7 +1,8 @@
 import { useNavigate, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { BookOpenText, FolderOpen, Smartphone, Users } from 'lucide-react'
+import { BookOpenText, Bot, FolderOpen, Smartphone, Users } from 'lucide-react'
 import { Page } from '@/components/layout/Page'
+import { AssistantSection } from '@/components/settings/AssistantSection'
 import { CategoriesSection } from '@/components/settings/CategoriesSection'
 import { CorrespondentsSection } from '@/components/settings/CorrespondentsSection'
 import { ProfileSection } from '@/components/settings/ProfileSection'
@@ -16,6 +17,7 @@ const TABS = [
   { value: 'categories', icon: FolderOpen },
   { value: 'correspondents', icon: Users },
   { value: 'iphone', icon: Smartphone },
+  { value: 'assistant', icon: Bot },
 ] as const
 type TabId = (typeof TABS)[number]['value']
 
@@ -50,6 +52,7 @@ export function SettingsPage() {
         {tab === 'categories' && <CategoriesSection />}
         {tab === 'correspondents' && <CorrespondentsSection />}
         {tab === 'iphone' && <TokensSection />}
+        {tab === 'assistant' && <AssistantSection />}
       </div>
     </Page>
   )

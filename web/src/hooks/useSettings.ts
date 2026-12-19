@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { settingsApi } from '@/api/endpoints'
-import type { Settings, SettingsPatch } from '@/api/types'
+import type { Settings, SettingsPatch, TokenScope } from '@/api/types'
 
 export function useSettings() {
   return useQuery({ queryKey: ['settings'], queryFn: settingsApi.get, staleTime: 60_000 })
@@ -25,7 +25,7 @@ export function useTokens() {
 export function useCreateToken() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: (name: string) => settingsApi.createToken(name),
+    mutationFn: ({ name, scope }: { name: string; scope: TokenScope }) => settingsApi.createToken(name, scope),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['tokens'] }),
   })
 }

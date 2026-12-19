@@ -110,10 +110,45 @@ The Status page answers three questions:
   failing and being deleted, plus sign-ins, token and model changes and restarts. It keeps the
   latest 5,000 entries.
 
+## Asking an assistant
+
+An AI assistant can look things up in the archive: "what do I still have to pay this month",
+"what did the electricity invoices come to in 2026", "what does the letter from the tax office
+say". Paperwork offers this over [MCP](https://modelcontextprotocol.io) at `/mcp` (Streamable
+HTTP). The assistant can only read; documents still arrive by upload or from the phone, and only
+you file, edit or delete them.
+
+1. On the *Assistant* tab in Settings, create a token (it starts with `pwr_`).
+2. In the assistant, add an MCP server with the address `http://<this machine>:16669/mcp` and the
+   token as bearer token.
+
+- **Open WebUI:** Admin settings → External Tools → add a server of the type *MCP (Streamable
+  HTTP)*, authentication *Bearer*. If Open WebUI runs in Docker on the same machine, `localhost`
+  is its own container: use the machine's network address.
+- **Claude** (web, desktop, phone): add a custom connector with the address and a request header
+  `Authorization: Bearer pwr_...`. Claude connects from Anthropic's servers, not from your device,
+  so it needs a public `https://` address on port 443 that leads to `/mcp`, for example through a
+  tunnel or a reverse proxy. Publish only the `/mcp` path, not the whole app.
+
+The assistant gets four tools: `search_documents` (words, sender, category, kind, date and due-date
+ranges), `get_document` (the facts and the full text), `get_overview` (categories, senders, kinds,
+years) and `sum_amounts` (totals by sender, category, kind, year or month).
+
+Two things to know. Whatever the assistant reads goes to the model behind it, so a cloud
+assistant means a second company besides OpenRouter sees those documents. And a read token opens
+`/mcp` and nothing else: it cannot add, change or delete, and it does not work on `/api`.
+
+```bash
+curl -X POST http://localhost:16669/mcp -H "Authorization: Bearer pwr_..." \
+  -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+```
+
 ## API
 
 Everything the web app does goes through `/api`. Requests carry the session cookie set at sign-in;
-only `/api/ingest` also accepts a phone token. Errors are `{ "error": code, "message": text }`.
+only `/api/ingest` also accepts a phone token. `/mcp` is separate and accepts only a read token.
+Errors are `{ "error": code, "message": text }`.
 
 | Route | Purpose |
 |---|---|
@@ -126,7 +161,7 @@ only `/api/ingest` also accepts a phone token. Errors are `{ "error": code, "mes
 | `/api/categories`, `/api/correspondents` | The categories and senders, each with `count` (all its documents) and `filed` (those in the archive) |
 | `GET /api/facets` | Counts for the navigation, and the kinds and years in use |
 | `GET` · `PATCH /api/settings`, `GET /api/models` | Models, household profile, language; models on offer |
-| `/api/tokens` | Phone tokens |
+| `/api/tokens` | Phone tokens (`scope: "ingest"`, the default) and assistant tokens (`scope: "read"`) |
 | `GET /api/status`, `GET /api/status/balance` | Costs (`tz` = minutes east of UTC, for month boundaries), storage and counts; OpenRouter credit left |
 | `GET /api/log` | The activity log, newest first: `limit`, `before` (an entry id), `level=problems` |
 | `/api/auth/*` | First-run setup, sign in and out, change password |

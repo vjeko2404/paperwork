@@ -8,7 +8,8 @@
     "reading": "Lesen",
     "categories": "Kategorien",
     "correspondents": "Absender",
-    "iphone": "iPhone"
+    "iphone": "iPhone",
+    "assistant": "Assistent"
   },
   "reading": {
     "title": "Lesen",
@@ -108,6 +109,25 @@
     "createdBody": "Das ist das Token für „{{name}}“. Kopiere es jetzt: Es wird nur dieses eine Mal angezeigt.",
     "createdHeader": "Im Kurzbefehl gehört es so in den Authorization-Header:",
     "createdDone": "Ich habe es kopiert"
+  },
+  "assistant": {
+    "title": "KI-Assistent",
+    "description": "Lass einen Assistenten wie Open WebUI oder Claude in deinem Archiv nachschlagen. Er kann suchen und lesen, aber nichts hinzufügen, ändern oder löschen.",
+    "namePlaceholder": "z. B. Open WebUI",
+    "revokeBody": "Der Assistent mit diesem Token kann deine Dokumente dann nicht mehr lesen. Ein neues Token kannst du jederzeit erstellen.",
+    "createdHeader": "Wo ein vollständiger Authorization-Header verlangt wird, lautet er so:",
+    "guide": {
+      "title": "Assistenten verbinden",
+      "intro": "Paperwork spricht MCP, das Protokoll, über das Assistenten auf externe Werkzeuge zugreifen. Jede App, die einen MCP-Server über seine Adresse einbinden kann, funktioniert. Bedenke: Alles, was der Assistent liest, geht an das KI-Modell dahinter.",
+      "address": "Adresse",
+      "addressHint": "Läuft der Assistent in Docker auf diesem Rechner, meint „localhost“ seinen eigenen Container: Nimm dann die Netzwerkadresse dieses Rechners.",
+      "type": "Typ",
+      "typeValue": "MCP (Streamable HTTP)",
+      "auth": "Anmeldung",
+      "authValue": "Bearer-Token: ein oben erstelltes Token",
+      "openwebui": "Öffne in den Administrator-Einstellungen „External Tools“ und füge einen Server hinzu. Wähle den Typ MCP (Streamable HTTP), füge die Adresse ein, wähle Bearer als Authentifizierung und füge das Token ein. Schalte das Werkzeug danach im Chat ein.",
+      "claude": "Füge in den Einstellungen von Claude einen eigenen Connector mit der Adresse hinzu, dazu einen Request-Header namens Authorization, dessen Wert aus „Bearer“, einem Leerzeichen und dem Token besteht. Claude verbindet sich aus dem Internet und braucht deshalb eine öffentliche https-Adresse (auf dem Standardport), die hier zu /mcp führt. Gib nur /mcp frei, nicht die ganze App; allein ein Lese-Token öffnet diese Tür."
+    }
   },
   "shortcut": {
     "title": "iPhone-Kurzbefehl einrichten",

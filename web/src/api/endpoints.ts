@@ -1,5 +1,6 @@
 import { api, queryString } from './client'
 import type {
+  AccessToken,
   AuthState,
   Balance,
   Category,
@@ -13,12 +14,12 @@ import type {
   DocumentQuery,
   Facets,
   IngestResult,
-  IngestToken,
   LogPage,
   ModelInfo,
   Settings,
   SettingsPatch,
   Status,
+  TokenScope,
 } from './types'
 
 export const authApi = {
@@ -68,8 +69,8 @@ export const settingsApi = {
   get: () => api.get<Settings>('/settings'),
   patch: (patch: SettingsPatch) => api.patch<Settings>('/settings', patch),
   models: () => api.get<ModelInfo[]>('/models'),
-  tokens: () => api.get<IngestToken[]>('/tokens'),
-  createToken: (name: string) => api.post<CreatedToken>('/tokens', { name }),
+  tokens: () => api.get<AccessToken[]>('/tokens'),
+  createToken: (name: string, scope: TokenScope) => api.post<CreatedToken>('/tokens', { name, scope }),
   deleteToken: (id: number) => api.delete(`/tokens/${id}`),
 }
 

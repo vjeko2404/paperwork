@@ -8,7 +8,8 @@
     "reading": "Čitanje",
     "categories": "Kategorije",
     "correspondents": "Pošiljatelji",
-    "iphone": "iPhone"
+    "iphone": "iPhone",
+    "assistant": "Asistent"
   },
   "reading": {
     "title": "Čitanje",
@@ -108,6 +109,25 @@
     "createdBody": "Ovo je token za „{{name}}“. Kopiraj ga sada: prikazuje se samo ovaj jedan put.",
     "createdHeader": "U prečacu se ovako upisuje u zaglavlje Authorization:",
     "createdDone": "Kopirao sam ga"
+  },
+  "assistant": {
+    "title": "AI asistent",
+    "description": "Dopusti asistentu poput Open WebUI-ja ili Claudea da pretražuje tvoju arhivu. Može tražiti i čitati, ali ne može ništa dodati, promijeniti ni obrisati.",
+    "namePlaceholder": "npr. Open WebUI",
+    "revokeBody": "Asistent s ovim tokenom više neće moći čitati tvoje dokumente. Novi token možeš izraditi kad god želiš.",
+    "createdHeader": "Gdje se traži cijelo zaglavlje Authorization, ono glasi ovako:",
+    "guide": {
+      "title": "Povezivanje asistenta",
+      "intro": "Paperwork govori MCP, protokol kojim asistenti pristupaju vanjskim alatima. Radi svaka aplikacija koja može dodati MCP poslužitelj po njegovoj adresi. Imaj na umu: sve što asistent pročita šalje se AI modelu koji stoji iza njega.",
+      "address": "Adresa",
+      "addressHint": "Ako asistent radi u Dockeru na ovom računalu, „localhost” znači njegov vlastiti kontejner: tada upiši mrežnu adresu ovog računala.",
+      "type": "Vrsta",
+      "typeValue": "MCP (Streamable HTTP)",
+      "auth": "Prijava",
+      "authValue": "Bearer token: token izrađen gore",
+      "openwebui": "U administratorskim postavkama otvori „External Tools” i dodaj poslužitelj. Odaberi vrstu MCP (Streamable HTTP), zalijepi adresu, za autentikaciju odaberi Bearer i zalijepi token. Zatim uključi alat u razgovoru.",
+      "claude": "U Claudeovim postavkama dodaj vlastiti konektor s adresom te zaglavlje zahtjeva naziva Authorization čija je vrijednost „Bearer”, razmak pa token. Claude se spaja s interneta, pa mu treba javna https adresa (na standardnom portu) koja vodi do /mcp ovdje. Javno izloži samo /mcp, ne cijelu aplikaciju; ta se vrata otvaraju jedino tokenom za čitanje."
+    }
   },
   "shortcut": {
     "title": "Postavi prečac na iPhoneu",

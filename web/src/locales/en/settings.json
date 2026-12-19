@@ -8,7 +8,8 @@
     "reading": "Reading",
     "categories": "Categories",
     "correspondents": "Senders",
-    "iphone": "iPhone"
+    "iphone": "iPhone",
+    "assistant": "Assistant"
   },
   "reading": {
     "title": "Reading",
@@ -108,6 +109,25 @@
     "createdBody": "This is the token for “{{name}}”. Copy it now: it is shown only this once.",
     "createdHeader": "In the Shortcut, it goes into the Authorization header like this:",
     "createdDone": "I have copied it"
+  },
+  "assistant": {
+    "title": "AI assistant",
+    "description": "Let an assistant such as Open WebUI or Claude look things up in your archive. It can search and read; it cannot add, change or delete anything.",
+    "namePlaceholder": "e.g. Open WebUI",
+    "revokeBody": "The assistant using this token can no longer read your documents. You can create a new token at any time.",
+    "createdHeader": "Where a complete Authorization header is asked for, it reads like this:",
+    "guide": {
+      "title": "Connect an assistant",
+      "intro": "Paperwork speaks MCP, the protocol assistants use to reach outside tools. Any app that can add an MCP server by its address works. Keep in mind that whatever the assistant reads is sent to the AI model behind it.",
+      "address": "Address",
+      "addressHint": "If the assistant runs in Docker on this machine, “localhost” means its own container: use this machine’s network address instead.",
+      "type": "Type",
+      "typeValue": "MCP (Streamable HTTP)",
+      "auth": "Sign-in",
+      "authValue": "Bearer token: a token created above",
+      "openwebui": "In the admin settings, open “External Tools” and add a server. Choose the type MCP (Streamable HTTP), paste the address, choose Bearer as authentication and paste the token. Then switch the tool on in a chat.",
+      "claude": "In Claude’s settings, add a custom connector with the address, and a request header named Authorization whose value is “Bearer”, a space and the token. Claude connects from the internet, so it needs a public https address (on the standard port) that leads to /mcp here. Make only /mcp public, not the whole app; a read token is the only thing that opens it."
+    }
   },
   "shortcut": {
     "title": "Set up the iPhone Shortcut",

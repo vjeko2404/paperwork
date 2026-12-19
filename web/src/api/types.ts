@@ -170,9 +170,13 @@ export interface ModelInfo {
   outputPrice: number
 }
 
-export interface IngestToken {
+/** What a token is good for: `ingest` adds documents (the phone), `read` lets an assistant look things up. */
+export type TokenScope = 'ingest' | 'read'
+
+export interface AccessToken {
   id: number
   name: string
+  scope: TokenScope
   prefix: string
   createdAt: string
   lastUsedAt: string | null

@@ -30,6 +30,9 @@ public class Db
         c.Execute("PRAGMA journal_mode=WAL;");
         var hadUsage = c.ExecuteScalar<int>("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'usage'") > 0;
         c.Execute(Schema);
+        // Tokens from before assistants could connect are all phone tokens.
+        if (c.ExecuteScalar<int>("SELECT COUNT(*) FROM pragma_table_info('ingest_tokens') WHERE name = 'scope'") == 0)
+            c.Execute("ALTER TABLE ingest_tokens ADD COLUMN scope TEXT NOT NULL DEFAULT 'ingest'");
         // Archives older than the usage table only know one sum per document; carry those over once.
         if (!hadUsage)
             c.Execute(
@@ -51,14 +54,17 @@ public class Db
             created_at TEXT NOT NULL,
             expires_at TEXT NOT NULL
         );
-        -- Long-lived tokens for the iPhone Shortcut. They can add documents and nothing else.
+        -- Long-lived tokens, each good for one thing only (the table keeps its first name).
+        -- scope 'ingest': the iPhone Shortcut, may add documents. scope 'read': an assistant, may
+        -- read the archive through /mcp.
         CREATE TABLE IF NOT EXISTS ingest_tokens (
             id           INTEGER PRIMARY KEY AUTOINCREMENT,
             name         TEXT NOT NULL,
             token_hash   TEXT NOT NULL UNIQUE,
             prefix       TEXT NOT NULL,
             created_at   TEXT NOT NULL,
-            last_used_at TEXT
+            last_used_at TEXT,
+            scope        TEXT NOT NULL DEFAULT 'ingest'
         );
         CREATE TABLE IF NOT EXISTS settings (
             key   TEXT PRIMARY KEY,

@@ -34,7 +34,7 @@ export function Tabs<T extends string>({ value, onChange, options, label, classN
               active ? 'border-accent text-ink' : 'border-transparent text-ink-soft hover:text-ink',
             )}
           >
-            {/* On a phone the four names just fit side by side; the icons would not. */}
+            {/* On a phone the names alone nearly fit side by side (the row scrolls for the rest); the icons would not. */}
             {Icon && <Icon aria-hidden className={cn('size-4.5 max-sm:hidden', active && 'text-accent')} strokeWidth={1.75} />}
             {text}
           </button>

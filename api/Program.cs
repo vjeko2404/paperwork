@@ -4,6 +4,7 @@ using Paperwork;
 using Paperwork.Auth;
 using Paperwork.Data;
 using Paperwork.Endpoints;
+using Paperwork.Mcp;
 using Paperwork.Pipeline;
 using Paperwork.Reading;
 using Paperwork.Status;
@@ -37,11 +38,21 @@ builder.Services.AddSingleton(sp => new OpenRouter(
     sp.GetRequiredService<ILogger<OpenRouter>>()));
 builder.Services.AddHostedService<Worker>();
 
+// The assistant's way in: MCP over plain HTTP requests, no sessions, four tools that only read.
+builder.Services.AddMcpServer(o =>
+    {
+        o.ServerInfo = new() { Name = "paperwork", Title = "Paperwork", Version = "2.0.0" };
+        o.ServerInstructions = ArchiveTools.Instructions;
+    })
+    .WithHttpTransport(o => o.SessionMode = ModelContextProtocol.AspNetCore.HttpServerSessionMode.Stateless)
+    .WithTools<ArchiveTools>();
+
 builder.Services.AddAuthentication(AuthHandler.SchemeName)
     .AddScheme<AuthenticationSchemeOptions, AuthHandler>(AuthHandler.SchemeName, null);
 builder.Services.AddAuthorizationBuilder()
     .AddPolicy(AuthHandler.SessionPolicy, p => p.RequireClaim("scope", "session"))
-    .AddPolicy(AuthHandler.IngestPolicy, p => p.RequireClaim("scope", "session", "ingest"));
+    .AddPolicy(AuthHandler.IngestPolicy, p => p.RequireClaim("scope", "session", AuthStore.IngestScope))
+    .AddPolicy(AuthHandler.ReadPolicy, p => p.RequireClaim("scope", AuthStore.ReadScope));
 
 var app = builder.Build();
 
@@ -95,6 +106,18 @@ DocumentEndpoints.MapIngest(app);
 CatalogEndpoints.Map(api);
 StatusEndpoints.Map(api);
 api.MapFallback(() => Results.Json(new { error = "not_found", message = "No such route" }, statusCode: 404)).AllowAnonymous();
+
+// Outside /api, like ingest: this door opens for a read token and for nothing else, and a read
+// token opens no other door. This is the only address that needs to be reachable from outside
+// when an assistant in the cloud is to connect.
+app.MapMcp("/mcp").RequireAuthorization(AuthHandler.ReadPolicy);
+// Without sessions, MCP is POST only. Some clients still try GET (for a notification stream) and
+// take a 405 as "not offered"; left unmapped, that GET would be answered with the web app's index.html.
+app.MapMethods("/mcp", ["GET", "DELETE"], (HttpResponse res) =>
+{
+    res.Headers.Allow = "POST";
+    return Results.StatusCode(405);
+});
 
 // The built web app, when there is one (in the container, or after `npm run build`).
 var webRoot = options.WebRoot ?? Path.GetFullPath(Path.Combine(app.Environment.ContentRootPath, "..", "web", "dist"));
