@@ -27,11 +27,14 @@ interface CategoryDialogProps {
   /** The category being edited, or null for a new one. */
   category: Category | null
   onClose: () => void
-  onDelete: (category: Category) => void
+  /** Offers "Delete" when editing. */
+  onDelete?: (category: Category) => void
+  /** Called with a newly created category, before the dialog closes. */
+  onCreated?: (category: Category) => void
 }
 
 /** Create or edit a category. Rendered only while open, so its fields start fresh each time. */
-export function CategoryDialog({ category, onClose, onDelete }: CategoryDialogProps) {
+export function CategoryDialog({ category, onClose, onDelete, onCreated }: CategoryDialogProps) {
   const { t } = useTranslation()
   const create = useCreateCategory()
   const update = useUpdateCategory()
@@ -47,8 +50,9 @@ export function CategoryDialog({ category, onClose, onDelete }: CategoryDialogPr
     const input = { name: name.trim(), description: description.trim() || null, color }
     if (!input.name) return
     const options = {
-      onSuccess: () => {
+      onSuccess: (saved: Category) => {
         toast.success(t('settings:saved'))
+        if (!category) onCreated?.(saved)
         onClose()
       },
       onError: (err: unknown) => toast.error(errorMessage(err)),
@@ -64,7 +68,7 @@ export function CategoryDialog({ category, onClose, onDelete }: CategoryDialogPr
       title={t(category ? 'settings:categories.editTitle' : 'settings:categories.newTitle')}
       footer={
         <>
-          {category && (
+          {category && onDelete && (
             <Button variant="danger" onClick={() => onDelete(category)} className="sm:mr-auto">
               {t('common:delete')}
             </Button>

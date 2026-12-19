@@ -21,7 +21,7 @@
   "upload": {
     "addShort": "Add",
     "add": "Add documents",
-    "railHint": "or drop files anywhere",
+    "zoneHint": "Drop PDFs or photos here, or click to choose",
     "dropTitle": "Drop to add",
     "dropHint": "Each PDF becomes one document. Photos dropped together become the pages of one document.",
     "added_one": "{{count}} document added. It is being read now.",

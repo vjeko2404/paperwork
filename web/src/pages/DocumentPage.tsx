@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import { ArrowLeft, FileQuestion, RotateCw } from 'lucide-react'
+import { ArrowLeft, ChevronDown, CircleAlert, FileQuestion, RotateCw } from 'lucide-react'
 import type { DocumentDetail } from '@/api/types'
 import { ApiError } from '@/api/client'
 import { DocActions, FileButton } from '@/components/doc/DocActions'
@@ -16,6 +16,7 @@ import { ErrorNote } from '@/components/ui/ErrorNote'
 import { Segmented } from '@/components/ui/Segmented'
 import { Loading, Spinner } from '@/components/ui/Spinner'
 import { isBusy, useDocument, useReprocess } from '@/hooks/useDocuments'
+import { useStoredFlag } from '@/hooks/useStoredFlag'
 import { cn } from '@/lib/cn'
 import { errorMessage, readingError } from '@/lib/errors'
 import { scrollBehavior } from '@/lib/motion'
@@ -58,6 +59,8 @@ function DocumentView({ doc }: { doc: DocumentDetail }) {
   const navigate = useNavigate()
   const [tab, setTab] = useState<Tab>('details')
   const [target, setTarget] = useState<{ column: 'scan' | 'text'; page: number; tick: number } | null>(null)
+  // Side by side (from `lg` up) the details can be folded away to bring the text up. Phones have tabs for that.
+  const [detailsOpen, setDetailsOpen] = useStoredFlag('paperwork-details-open', true)
   const ready = doc.status === 'ready'
   const title = doc.title || doc.originalName
 
@@ -82,7 +85,8 @@ function DocumentView({ doc }: { doc: DocumentDetail }) {
   const version = doc.readAt ?? doc.status
 
   return (
-    <div className="lg:flex lg:h-dvh lg:flex-col">
+    // Side by side, the two columns scroll on their own in what the top bar (3rem) leaves of the screen.
+    <div className="lg:flex lg:h-[calc(100dvh-3rem)] lg:flex-col">
       <header className="sticky top-0 z-10 border-b border-line bg-paper/95 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur lg:static lg:px-6 lg:py-4">
         <div className="flex items-center gap-2 lg:gap-4">
           <Button variant="quiet" onClick={back} className="-ml-2 px-2 lg:px-3">
@@ -123,10 +127,33 @@ function DocumentView({ doc }: { doc: DocumentDetail }) {
             aria-label={t('document:tabs.details')}
             className={cn('px-4 py-5 lg:px-8 lg:py-6', tab !== 'details' && 'max-lg:hidden')}
           >
-            {ready ? <FactsPanel key={`${doc.id}:${doc.readAt}`} doc={doc} /> : <ReadingState doc={doc} />}
-            <DocActions doc={doc} className="mt-8 border-t border-line pt-5 xl:hidden" />
-            <div className="mt-6">
-              <ReadInfo doc={doc} />
+            <h2 className="max-lg:hidden">
+              <button
+                type="button"
+                aria-expanded={detailsOpen}
+                aria-controls="document-details"
+                onClick={() => setDetailsOpen(!detailsOpen)}
+                className="group -mx-2 flex w-[calc(100%+1rem)] items-center gap-2 rounded-lg px-2 py-1 text-left hover:bg-sunken"
+              >
+                <span className="font-serif text-xl font-semibold">{t('document:tabs.details')}</span>
+                {!detailsOpen && doc.flags.length > 0 && (
+                  <span className="tabular inline-flex items-center gap-1 rounded-full bg-warn-soft px-2 py-0.5 text-xs font-semibold text-warn">
+                    <CircleAlert aria-hidden className="size-3.5" />
+                    {doc.flags.length}
+                  </span>
+                )}
+                <span className="ml-auto text-sm text-ink-faint group-hover:text-ink-soft">
+                  {t(detailsOpen ? 'document:details.hide' : 'document:details.show')}
+                </span>
+                <ChevronDown aria-hidden className={cn('size-5 text-ink-soft transition-transform', detailsOpen && 'rotate-180')} />
+              </button>
+            </h2>
+            <div id="document-details" className={cn('lg:mt-4', !detailsOpen && 'lg:hidden')}>
+              {ready ? <FactsPanel key={`${doc.id}:${doc.readAt}`} doc={doc} /> : <ReadingState doc={doc} />}
+              <DocActions doc={doc} className="mt-8 border-t border-line pt-5 xl:hidden" />
+              <div className="mt-6">
+                <ReadInfo doc={doc} />
+              </div>
             </div>
           </section>
 

@@ -1,14 +1,14 @@
 import { useEffect } from 'react'
-import { NavLink, Outlet } from 'react-router'
+import { NavLink, Outlet, useMatch } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { Archive, Inbox, Plus, Settings, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/cn'
-import { Button } from '@/components/ui/Button'
 import { Spinner } from '@/components/ui/Spinner'
 import { useFacets } from '@/hooks/useCatalog'
 import { useSettings } from '@/hooks/useSettings'
 import { setLanguage } from '@/locales/i18n'
-import { UploadProvider, useUpload } from './Upload'
+import { TopBar } from './TopBar'
+import { DropZone, UploadProvider, useUpload } from './Upload'
 
 interface Destination {
   to: string
@@ -45,15 +45,10 @@ function CountBadge({ count, active }: { count?: number; active: boolean }) {
 function Rail() {
   const { t } = useTranslation()
   const destinations = useDestinations()
-  const { pick, uploading } = useUpload()
   return (
     <aside className="fixed inset-y-0 left-0 z-20 hidden w-56 flex-col border-r border-line bg-surface px-3 py-5 md:flex">
       <p className="px-3 font-serif text-xl font-semibold tracking-tight">{t('common:appName')}</p>
-      <Button variant="primary" className="mt-6 w-full" busy={uploading} onClick={pick}>
-        {!uploading && <Plus aria-hidden className="size-4" />}
-        {t('common:upload.add')}
-      </Button>
-      <p className="mt-2 px-1 text-center text-xs leading-snug text-ink-faint">{t('common:upload.railHint')}</p>
+      <DropZone className="mt-6" />
       <nav aria-label={t('common:nav.label')} className="mt-6 flex flex-col gap-1">
         {destinations.map(({ to, icon: Icon, label, count }) => (
           <NavLink
@@ -137,6 +132,8 @@ function TabBar() {
 
 export function AppShell() {
   const { data: settings } = useSettings()
+  // A document fills a phone's screen with its own header; the strip would only push it down.
+  const onDocument = useMatch('/documents/:id') !== null
 
   // The language saved on the server wins over whatever this browser remembered.
   useEffect(() => {
@@ -146,9 +143,12 @@ export function AppShell() {
   return (
     <UploadProvider>
       <Rail />
-      <main className="min-h-dvh pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0 md:pl-56">
-        <Outlet />
-      </main>
+      <div className="min-h-dvh pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0 md:pl-56">
+        <TopBar className={cn(onDocument && 'max-md:hidden')} />
+        <main>
+          <Outlet />
+        </main>
+      </div>
       <TabBar />
     </UploadProvider>
   )

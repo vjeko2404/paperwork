@@ -4,6 +4,12 @@
   "documentCount_one": "{{count}} Dokument",
   "documentCount_few": "{{count}} Dokumente",
   "documentCount_other": "{{count}} Dokumente",
+  "tabs": {
+    "reading": "Lesen",
+    "categories": "Kategorien",
+    "correspondents": "Absender",
+    "iphone": "iPhone"
+  },
   "reading": {
     "title": "Lesen",
     "description": "Jedes neue Dokument wird von einem KI-Modell über OpenRouter gelesen. Es schreibt den Text ab und füllt die Angaben aus.",
@@ -143,8 +149,6 @@
     }
   },
   "appearance": {
-    "title": "Sprache & Darstellung",
-    "description": "Die Sprache wird mit deinem Archiv gespeichert. Hell oder dunkel merkt sich jedes Gerät für sich.",
     "theme": "Darstellung",
     "themes": {
       "system": "Wie das Gerät",
@@ -153,8 +157,8 @@
     }
   },
   "account": {
-    "title": "Passwort & Abmelden",
-    "description": "Ein Passwort schützt das ganze Archiv.",
+    "menu": "Konto",
+    "hint": "Ein Passwort schützt das ganze Archiv. Nach der Änderung werden alle anderen Geräte abgemeldet.",
     "current": "Aktuelles Passwort",
     "next": "Neues Passwort",
     "repeat": "Neues Passwort wiederholen",

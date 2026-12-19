@@ -7,10 +7,12 @@ const POLL_MS = 2000
 /** A document the model has not finished with yet. */
 export const isBusy = (d: Pick<DocumentSummary, 'status'>) => d.status === 'queued' || d.status === 'processing'
 
-/** Everything that lists or counts documents. */
+/** Everything that lists or counts documents, including the per-category and per-sender counts. */
 export function invalidateDocuments(qc: QueryClient) {
   void qc.invalidateQueries({ queryKey: ['documents'] })
   void qc.invalidateQueries({ queryKey: ['facets'] })
+  void qc.invalidateQueries({ queryKey: ['categories'] })
+  void qc.invalidateQueries({ queryKey: ['correspondents'] })
 }
 
 /** A list of documents. Polls every 2 s only while something in it is still being read. */
@@ -37,12 +39,9 @@ export function usePatchDocument(id: number) {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: (patch: DocumentPatch) => documentsApi.patch(id, patch),
-    onSuccess: (doc, patch) => {
+    onSuccess: (doc) => {
       qc.setQueryData<DocumentDetail>(['document', id], doc)
       invalidateDocuments(qc)
-      // A new name creates a correspondent; a changed category moves the counts.
-      if ('correspondent' in patch) void qc.invalidateQueries({ queryKey: ['correspondents'] })
-      if ('categoryId' in patch) void qc.invalidateQueries({ queryKey: ['categories'] })
     },
   })
 }
@@ -65,8 +64,6 @@ export function useDeleteDocument() {
     onSuccess: (_void, id) => {
       qc.removeQueries({ queryKey: ['document', id] })
       invalidateDocuments(qc)
-      void qc.invalidateQueries({ queryKey: ['categories'] })
-      void qc.invalidateQueries({ queryKey: ['correspondents'] })
     },
   })
 }

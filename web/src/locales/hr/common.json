@@ -21,7 +21,7 @@
   "upload": {
     "addShort": "Dodaj",
     "add": "Dodaj dokumente",
-    "railHint": "ili samo dovuci datoteke bilo gdje",
+    "zoneHint": "Dovuci PDF-ove ili fotografije ovamo ili klikni za odabir",
     "dropTitle": "Ispusti za dodavanje",
     "dropHint": "Svaki PDF postaje zaseban dokument. Fotografije ispuštene zajedno postaju stranice jednog dokumenta.",
     "added_one": "{{count}} dokument je dodan. Upravo se čita.",

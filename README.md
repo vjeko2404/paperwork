@@ -23,9 +23,12 @@ Then, in **Settings**:
 1. Add your **categories** (the folders you would file paper into) with a short description each.
    The description is what the model goes by, so "the rented flat: lease, rent changes, utility
    bills" works better than a bare name.
-2. Write two or three sentences under **About you**: who lives in the household, who your employer
-   is. This is how a letter about your child ends up in the right category.
-3. Create a **phone token** under *iPhone & tokens* and follow the Shortcut steps shown there.
+2. Write two or three sentences under **About you** (on the *Reading* tab): who lives in the
+   household, who your employer is. This is how a letter about your child ends up in the right
+   category.
+3. Create a **phone token** on the *iPhone* tab and follow the Shortcut steps shown there.
+
+Language, light or dark, changing the password and signing out are in the bar at the top right.
 
 Without an API key the app still starts and stores what you add; documents wait as "failed" with
 the reason and can be retried once the key is there.
@@ -43,8 +46,9 @@ the reason and can be retried once the key is there.
 
 ## Adding documents
 
-- **Browser:** drop PDFs or photos on the page, or use *Add documents*. Each PDF is one document.
-  Photos added together become the pages of one document. JPEG, PNG, HEIC, WebP and TIFF work.
+- **Browser:** drop PDFs or photos anywhere on the page, or click *Add documents*. Each PDF is
+  one document. Photos added together become the pages of one document. JPEG, PNG, HEIC, WebP
+  and TIFF work.
 - **iPhone:** an iOS Shortcut sends the scan to `POST /api/ingest` (multipart field `file`,
   header `Authorization: Bearer <token>`). A phone token can add documents and nothing else, so
   a lost phone cannot read the archive.
@@ -100,7 +104,8 @@ only `/api/ingest` also accepts a phone token. Errors are `{ "error": code, "mes
 | `POST /api/documents/{id}/reread` · `/retry` | Read again with the second model; retry a failed reading |
 | `POST /api/documents/state` | File or un-file several documents |
 | `GET /api/documents/{id}/file` · `/pages/{n}/image` · `/pages/{n}/thumb` | The PDF and the page images |
-| `/api/categories`, `/api/correspondents` | The categories and senders |
+| `/api/categories`, `/api/correspondents` | The categories and senders, each with `count` (all its documents) and `filed` (those in the archive) |
+| `GET /api/facets` | Counts for the navigation, and the kinds and years in use |
 | `GET` · `PATCH /api/settings`, `GET /api/models` | Models, household profile, language; models on offer |
 | `/api/tokens` | Phone tokens |
 | `/api/auth/*` | First-run setup, sign in and out, change password |

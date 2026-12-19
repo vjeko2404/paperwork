@@ -6,6 +6,10 @@
     "details": "Podaci",
     "text": "Tekst"
   },
+  "details": {
+    "hide": "Sakrij",
+    "show": "Prikaži"
+  },
   "pages": {
     "pageOf": "Stranica {{n}} od {{total}}",
     "imageAlt": "Sken stranice {{n}} od {{total}}",
@@ -44,6 +48,7 @@
     "kind": "Vrsta",
     "category": "Kategorija",
     "noCategory": "Bez kategorije",
+    "newCategory": "Nova kategorija…",
     "correspondent": "Pošiljatelj",
     "documentDate": "Datum dokumenta",
     "datePlaceholder": "dd.mm.gggg",

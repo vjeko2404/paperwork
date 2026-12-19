@@ -120,7 +120,10 @@ export interface Category {
   name: string
   description: string | null
   color: string | null
+  /** Every document in it. */
   count: number
+  /** How many of those are filed in the archive. */
+  filed: number
 }
 
 export interface CategoryInput {
@@ -133,6 +136,7 @@ export interface Correspondent {
   id: number
   name: string
   count: number
+  filed: number
 }
 
 export interface Facets {
@@ -140,8 +144,8 @@ export interface Facets {
   filed: number
   processing: number
   failed: number
-  kinds: { kind: Kind; count: number }[]
-  years: { year: number; count: number }[]
+  kinds: { kind: Kind; count: number; filed: number }[]
+  years: { year: number; count: number; filed: number }[]
 }
 
 export type Language = 'en' | 'de' | 'hr'

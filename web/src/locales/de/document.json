@@ -6,6 +6,10 @@
     "details": "Angaben",
     "text": "Text"
   },
+  "details": {
+    "hide": "Ausblenden",
+    "show": "Einblenden"
+  },
   "pages": {
     "pageOf": "Seite {{n}} von {{total}}",
     "imageAlt": "Scan von Seite {{n}} von {{total}}",
@@ -44,6 +48,7 @@
     "kind": "Art",
     "category": "Kategorie",
     "noCategory": "Keine Kategorie",
+    "newCategory": "Neue Kategorie …",
     "correspondent": "Absender",
     "documentDate": "Dokumentdatum",
     "datePlaceholder": "TT.MM.JJJJ",

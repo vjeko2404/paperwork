@@ -1,7 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import { FileDown } from 'lucide-react'
+import { FileDown, Plus } from 'lucide-react'
+import { Spinner } from '@/components/ui/Spinner'
+import { cn } from '@/lib/cn'
 import { useIngest } from '@/hooks/useDocuments'
 import { errorMessage } from '@/lib/errors'
 
@@ -9,6 +11,8 @@ interface UploadContextValue {
   /** Opens the system file picker (on a phone: camera, photo library or files). */
   pick: () => void
   uploading: boolean
+  /** True while files are being dragged over the window. */
+  dragging: boolean
 }
 
 const UploadContext = createContext<UploadContextValue | null>(null)
@@ -93,7 +97,7 @@ export function UploadProvider({ children }: { children: ReactNode }) {
   const pick = useCallback(() => inputRef.current?.click(), [])
 
   return (
-    <UploadContext.Provider value={{ pick, uploading: ingest.isPending }}>
+    <UploadContext.Provider value={{ pick, uploading: ingest.isPending, dragging }}>
       {children}
       <input
         ref={inputRef}
@@ -117,6 +121,34 @@ export function UploadProvider({ children }: { children: ReactNode }) {
         </div>
       )}
     </UploadContext.Provider>
+  )
+}
+
+/**
+ * The visible place to add documents with a mouse: click it for the file picker, or drop files
+ * on it. Dropping works anywhere in the window (the provider listens there); this is what says so.
+ */
+export function DropZone({ className }: { className?: string }) {
+  const { t } = useTranslation()
+  const { pick, uploading, dragging } = useUpload()
+  return (
+    <button
+      type="button"
+      onClick={pick}
+      disabled={uploading}
+      aria-busy={uploading || undefined}
+      className={cn(
+        'group flex w-full flex-col items-center rounded-xl border-2 border-dashed px-3 py-4 text-center transition-colors disabled:opacity-60',
+        dragging ? 'border-accent bg-accent-soft' : 'border-line-strong bg-paper hover:border-accent hover:bg-accent-soft',
+        className,
+      )}
+    >
+      <span className="flex size-10 items-center justify-center rounded-full bg-accent text-on-accent transition-colors group-hover:bg-accent-hover">
+        {uploading ? <Spinner className="size-5" /> : <Plus aria-hidden className="size-5" strokeWidth={2.25} />}
+      </span>
+      <span className="mt-2.5 text-[0.95rem] font-semibold">{t('common:upload.add')}</span>
+      <span className="mt-1 text-xs leading-snug text-ink-soft">{t('common:upload.zoneHint')}</span>
+    </button>
   )
 }
 

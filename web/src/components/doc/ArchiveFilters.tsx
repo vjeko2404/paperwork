@@ -22,23 +22,30 @@ interface ArchiveFiltersProps {
 
 const SORTS: DocSort[] = ['date', 'newest', 'oldest', 'title']
 
-/** Narrowing the archive. Every choice lives in the URL, so a filtered view can be bookmarked. */
+/**
+ * Narrowing the archive. Every choice lives in the URL, so a filtered view can be bookmarked.
+ * Only choices that lead somewhere are offered: the archive lists filed documents, a search looks
+ * through all of them, so a sender whose last document was deleted drops out of the list.
+ */
 export function ArchiveFilters({ values, searching, onChange, onClear }: ArchiveFiltersProps) {
   const { t } = useTranslation()
   const { data: categories = [] } = useCategories()
   const { data: correspondents = [] } = useCorrespondents()
   const { data: facets } = useFacets()
 
-  // Offer only kinds and years that exist, once we know them.
-  const kinds: Kind[] = facets?.kinds.length ? facets.kinds.map((k) => k.kind) : [...KINDS]
-  const years = facets?.years.map((y) => y.year) ?? []
+  const inUse = (x: { count: number; filed: number }) => (searching ? x.count : x.filed) > 0
+  // A choice already made (a bookmark, say) stays in its list even when nothing matches it now.
+  const categoryOptions = categories.filter((c) => inUse(c) || String(c.id) === values.category)
+  const correspondentOptions = correspondents.filter((c) => inUse(c) || String(c.id) === values.correspondent)
+  const kinds: Kind[] = KINDS.filter((kind) => kind === values.kind || facets?.kinds.some((k) => k.kind === kind && inUse(k)))
+  const years = (facets?.years ?? []).filter(inUse).map((y) => y.year)
   const active = Boolean(values.category || values.correspondent || values.kind || values.year)
 
   return (
     <div className="grid grid-cols-2 gap-2 md:flex md:flex-wrap md:items-center">
       <Select aria-label={t('archive:filters.category')} value={values.category} onChange={(e) => onChange({ category: e.target.value })} className="md:w-44">
         <option value="">{t('archive:filters.allCategories')}</option>
-        {categories.map((c) => (
+        {categoryOptions.map((c) => (
           <option key={c.id} value={c.id}>
             {c.name}
           </option>
@@ -46,7 +53,7 @@ export function ArchiveFilters({ values, searching, onChange, onClear }: Archive
       </Select>
       <Select aria-label={t('archive:filters.correspondent')} value={values.correspondent} onChange={(e) => onChange({ correspondent: e.target.value })} className="md:w-44">
         <option value="">{t('archive:filters.allCorrespondents')}</option>
-        {correspondents.map((c) => (
+        {correspondentOptions.map((c) => (
           <option key={c.id} value={c.id}>
             {c.name}
           </option>

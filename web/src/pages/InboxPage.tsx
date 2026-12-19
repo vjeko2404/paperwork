@@ -23,22 +23,25 @@ function InboxEmpty() {
   const { data: facets } = useFacets()
   const firstTime = facets ? facets.filed === 0 : false
   return (
-    <EmptyState icon={Inbox} title={t(firstTime ? 'inbox:empty.welcomeTitle' : 'inbox:empty.clearTitle')}>
-      <p>{t(firstTime ? 'inbox:empty.welcomeBody' : 'inbox:empty.clearBody')}</p>
-      <div className="flex justify-center">
-        <Button variant="primary" busy={uploading} onClick={pick}>
-          {!uploading && <Plus aria-hidden className="size-4" />}
-          {t('common:upload.add')}
-        </Button>
-      </div>
-      <p className="text-sm">
-        <span className="max-md:hidden">{t('inbox:empty.dropHint')} </span>
-        {t('inbox:empty.phoneHint')}{' '}
-        <Link to="/settings#iphone" className="font-medium text-accent underline underline-offset-2">
-          {t('inbox:empty.phoneLink')}
-        </Link>
-      </p>
-    </EmptyState>
+    // With a mouse the whole area reads as the place to drop files (dropping works anywhere).
+    <div className="md:rounded-3xl md:border-2 md:border-dashed md:border-line-strong">
+      <EmptyState icon={Inbox} title={t(firstTime ? 'inbox:empty.welcomeTitle' : 'inbox:empty.clearTitle')}>
+        <p>{t(firstTime ? 'inbox:empty.welcomeBody' : 'inbox:empty.clearBody')}</p>
+        <div className="flex justify-center">
+          <Button variant="primary" busy={uploading} onClick={pick}>
+            {!uploading && <Plus aria-hidden className="size-4" />}
+            {t('common:upload.add')}
+          </Button>
+        </div>
+        <p className="text-sm">
+          <span className="max-md:hidden">{t('inbox:empty.dropHint')} </span>
+          {t('inbox:empty.phoneHint')}{' '}
+          <Link to="/settings/iphone" className="font-medium text-accent underline underline-offset-2">
+            {t('inbox:empty.phoneLink')}
+          </Link>
+        </p>
+      </EmptyState>
+    </div>
   )
 }
 

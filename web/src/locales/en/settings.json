@@ -4,6 +4,12 @@
   "documentCount_one": "{{count}} document",
   "documentCount_few": "{{count}} documents",
   "documentCount_other": "{{count}} documents",
+  "tabs": {
+    "reading": "Reading",
+    "categories": "Categories",
+    "correspondents": "Senders",
+    "iphone": "iPhone"
+  },
   "reading": {
     "title": "Reading",
     "description": "Every new document is read by an AI model through OpenRouter. It transcribes the text and fills in the details.",
@@ -143,8 +149,6 @@
     }
   },
   "appearance": {
-    "title": "Language & appearance",
-    "description": "The language is saved with your archive. Light or dark is remembered on each device.",
     "theme": "Appearance",
     "themes": {
       "system": "Like the device",
@@ -153,8 +157,8 @@
     }
   },
   "account": {
-    "title": "Password & sign-out",
-    "description": "One password protects the whole archive.",
+    "menu": "Account",
+    "hint": "One password protects the whole archive. Changing it signs out every other device.",
     "current": "Current password",
     "next": "New password",
     "repeat": "Repeat new password",

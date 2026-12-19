@@ -21,7 +21,7 @@
   "upload": {
     "addShort": "Hinzufügen",
     "add": "Dokumente hinzufügen",
-    "railHint": "oder Dateien einfach hineinziehen",
+    "zoneHint": "PDFs oder Fotos hierher ziehen oder klicken und auswählen",
     "dropTitle": "Zum Hinzufügen loslassen",
     "dropHint": "Jede PDF wird ein eigenes Dokument. Fotos, die du zusammen ablegst, werden die Seiten eines Dokuments.",
     "added_one": "{{count}} Dokument hinzugefügt. Es wird gerade gelesen.",

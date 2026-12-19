@@ -1,7 +1,9 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { Check, CircleAlert } from 'lucide-react'
 import { KINDS, type AmountDirection, type DocumentDetail, type DocumentPatch, type Kind } from '@/api/types'
+import { CategoryDialog } from '@/components/settings/CategoryDialog'
 import { Field, Select } from '@/components/ui/Input'
 import { Spinner } from '@/components/ui/Spinner'
 import { useCategories, useCorrespondents } from '@/hooks/useCatalog'
@@ -11,6 +13,8 @@ import { AmountFact, DateFact, TextFact } from './factFields'
 
 const CURRENCIES = ['EUR', 'USD', 'CHF', 'GBP']
 const DIRECTIONS: AmountDirection[] = ['owe', 'receive', 'info']
+// The last entry of the category list: not a category, but the way to add one without leaving.
+const NEW_CATEGORY = 'new'
 
 function SaveStatus({ saving, saved }: { saving: boolean; saved: boolean }) {
   const { t } = useTranslation()
@@ -68,6 +72,7 @@ export function FactsPanel({ doc }: { doc: DocumentDetail }) {
   const patch = usePatchDocument(doc.id)
   const { data: categories = [] } = useCategories()
   const { data: correspondents = [] } = useCorrespondents()
+  const [addingCategory, setAddingCategory] = useState(false)
 
   const save = (change: DocumentPatch) => patch.mutate(change, { onError: (e) => toast.error(errorMessage(e)) })
 
@@ -76,8 +81,9 @@ export function FactsPanel({ doc }: { doc: DocumentDetail }) {
       {doc.summary && <p className="font-serif text-[1.05rem] leading-relaxed">{doc.summary}</p>}
       <FlagNotes doc={doc} />
 
-      <div className="flex items-center justify-between gap-3 border-b border-line pb-2">
-        <h2 className="text-xs font-semibold uppercase tracking-wide text-ink-faint">{t('document:facts.heading')}</h2>
+      {/* From `lg` up the section already carries this heading (with its collapse button). */}
+      <div className="flex items-center justify-between gap-3 border-b border-line pb-2 lg:justify-end">
+        <h2 className="text-xs font-semibold uppercase tracking-wide text-ink-faint lg:hidden">{t('document:facts.heading')}</h2>
         <SaveStatus saving={patch.isPending} saved={patch.isSuccess} />
       </div>
 
@@ -104,7 +110,11 @@ export function FactsPanel({ doc }: { doc: DocumentDetail }) {
         <Field label={t('document:facts.category')} className="col-span-2 sm:col-span-3">
           <Select
             value={doc.category?.id ?? ''}
-            onChange={(e) => save({ categoryId: e.target.value ? Number(e.target.value) : null })}
+            onChange={(e) => {
+              // Choosing "new" changes nothing yet, so the list snaps back to the saved category.
+              if (e.target.value === NEW_CATEGORY) setAddingCategory(true)
+              else save({ categoryId: e.target.value ? Number(e.target.value) : null })
+            }}
           >
             <option value="">{t('document:facts.noCategory')}</option>
             {categories.map((c) => (
@@ -116,6 +126,8 @@ export function FactsPanel({ doc }: { doc: DocumentDetail }) {
             {doc.category && !categories.some((c) => c.id === doc.category?.id) && (
               <option value={doc.category.id}>{doc.category.name}</option>
             )}
+            <hr />
+            <option value={NEW_CATEGORY}>{t('document:facts.newCategory')}</option>
           </Select>
         </Field>
 
@@ -214,6 +226,14 @@ export function FactsPanel({ doc }: { doc: DocumentDetail }) {
         onSave={(notes) => save({ notes })}
         multiline
       />
+
+      {addingCategory && (
+        <CategoryDialog
+          category={null}
+          onClose={() => setAddingCategory(false)}
+          onCreated={(created) => save({ categoryId: created.id })}
+        />
+      )}
     </div>
   )
 }

@@ -4,6 +4,12 @@
   "documentCount_one": "{{count}} dokument",
   "documentCount_few": "{{count}} dokumenta",
   "documentCount_other": "{{count}} dokumenata",
+  "tabs": {
+    "reading": "Čitanje",
+    "categories": "Kategorije",
+    "correspondents": "Pošiljatelji",
+    "iphone": "iPhone"
+  },
   "reading": {
     "title": "Čitanje",
     "description": "Svaki novi dokument čita AI model putem OpenRoutera. Prepisuje tekst i ispunjava podatke.",
@@ -143,8 +149,6 @@
     }
   },
   "appearance": {
-    "title": "Jezik i izgled",
-    "description": "Jezik se sprema zajedno s arhivom. Svijetli ili tamni izgled pamti svaki uređaj za sebe.",
     "theme": "Izgled",
     "themes": {
       "system": "Kao uređaj",
@@ -153,8 +157,8 @@
     }
   },
   "account": {
-    "title": "Lozinka i odjava",
-    "description": "Jedna lozinka štiti cijelu arhivu.",
+    "menu": "Račun",
+    "hint": "Jedna lozinka štiti cijelu arhivu. Nakon promjene svi se ostali uređaji odjavljuju.",
     "current": "Trenutačna lozinka",
     "next": "Nova lozinka",
     "repeat": "Ponovi novu lozinku",

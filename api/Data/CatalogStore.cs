@@ -5,8 +5,9 @@ using Microsoft.Data.Sqlite;
 
 namespace Paperwork.Data;
 
-public record CategoryDto(long Id, string Name, string Description, string? Color, int Count);
-public record CorrespondentDto(long Id, string Name, int Count);
+/// <summary>Count is every document in it; Filed is how many of those are in the archive.</summary>
+public record CategoryDto(long Id, string Name, string Description, string? Color, int Count, int Filed);
+public record CorrespondentDto(long Id, string Name, int Count, int Filed);
 
 /// <summary>The owner's categories and the senders the archive has seen.</summary>
 public class CatalogStore(Db db)
@@ -15,12 +16,12 @@ public class CatalogStore(Db db)
     {
         using var c = db.Open();
         // Read as tuples: Dapper cannot build positional records from SQLite's untyped columns.
-        return (await c.QueryAsync<(long Id, string Name, string? Description, string? Color, int Count)>(
+        return (await c.QueryAsync<(long Id, string Name, string? Description, string? Color, int Count, int Filed)>(
             """
-            SELECT k.id, k.name, k.description, k.color, COUNT(d.id)
+            SELECT k.id, k.name, k.description, k.color, COUNT(d.id), COALESCE(SUM(d.state = 'filed'), 0)
             FROM categories k LEFT JOIN documents d ON d.category_id = k.id
             GROUP BY k.id ORDER BY k.name COLLATE NOCASE
-            """)).Select(r => new CategoryDto(r.Id, r.Name, r.Description ?? "", r.Color, r.Count)).ToList();
+            """)).Select(r => new CategoryDto(r.Id, r.Name, r.Description ?? "", r.Color, r.Count, r.Filed)).ToList();
     }
 
     public async Task<CategoryDto> CreateCategory(string name, string? description, string? color)
@@ -33,7 +34,7 @@ public class CatalogStore(Db db)
             var id = await c.ExecuteScalarAsync<long>(
                 "INSERT INTO categories (name, description, color) VALUES (@name, @description, @color); SELECT last_insert_rowid();",
                 new { name = name.Trim(), description = description?.Trim() ?? "", color });
-            return new CategoryDto(id, name.Trim(), description?.Trim() ?? "", color, 0);
+            return new CategoryDto(id, name.Trim(), description?.Trim() ?? "", color, 0, 0);
         }
         catch (SqliteException e) when (e.SqliteErrorCode == 19)
         {
@@ -70,12 +71,12 @@ public class CatalogStore(Db db)
     public async Task<IReadOnlyList<CorrespondentDto>> Correspondents()
     {
         using var c = db.Open();
-        return (await c.QueryAsync<(long Id, string Name, int Count)>(
+        return (await c.QueryAsync<(long Id, string Name, int Count, int Filed)>(
             """
-            SELECT c.id, c.name, COUNT(d.id)
+            SELECT c.id, c.name, COUNT(d.id), COALESCE(SUM(d.state = 'filed'), 0)
             FROM correspondents c LEFT JOIN documents d ON d.correspondent_id = c.id
             GROUP BY c.id ORDER BY c.name COLLATE NOCASE
-            """)).Select(r => new CorrespondentDto(r.Id, r.Name, r.Count)).ToList();
+            """)).Select(r => new CorrespondentDto(r.Id, r.Name, r.Count, r.Filed)).ToList();
     }
 
     /// <summary>Returns the id for a sender name, creating it when the archive has not seen it before.</summary>

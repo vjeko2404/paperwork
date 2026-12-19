@@ -20,7 +20,7 @@ export function useFacets() {
 }
 
 /** Category and correspondent edits also change what documents show. */
-function useCatalogMutation<TArgs>(fn: (args: TArgs) => Promise<unknown>, key: 'categories' | 'correspondents') {
+function useCatalogMutation<TArgs, TResult>(fn: (args: TArgs) => Promise<TResult>, key: 'categories' | 'correspondents') {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: fn,

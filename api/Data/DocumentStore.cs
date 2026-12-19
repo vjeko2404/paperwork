@@ -337,15 +337,16 @@ public class DocumentStore(Db db)
                    COALESCE(SUM(status IN ('queued', 'processing')), 0), COALESCE(SUM(status = 'failed'), 0)
             FROM documents
             """);
-        var kinds = await c.QueryAsync<(string Kind, int Count)>(
-            "SELECT kind, COUNT(*) FROM documents WHERE kind IS NOT NULL GROUP BY kind ORDER BY COUNT(*) DESC");
-        var years = await c.QueryAsync<(int Year, int Count)>(
-            "SELECT CAST(substr(document_date, 1, 4) AS INTEGER), COUNT(*) FROM documents WHERE document_date IS NOT NULL GROUP BY 1 ORDER BY 1 DESC");
+        // Filed counts beside the totals: the archive lists filed documents, a search looks through all of them.
+        var kinds = await c.QueryAsync<(string Kind, int Count, int Filed)>(
+            "SELECT kind, COUNT(*), SUM(state = 'filed') FROM documents WHERE kind IS NOT NULL GROUP BY kind ORDER BY COUNT(*) DESC");
+        var years = await c.QueryAsync<(int Year, int Count, int Filed)>(
+            "SELECT CAST(substr(document_date, 1, 4) AS INTEGER), COUNT(*), SUM(state = 'filed') FROM documents WHERE document_date IS NOT NULL GROUP BY 1 ORDER BY 1 DESC");
         return new
         {
             counts.Inbox, counts.Filed, counts.Processing, counts.Failed,
-            Kinds = kinds.Select(k => new { k.Kind, k.Count }),
-            Years = years.Select(y => new { y.Year, y.Count }),
+            Kinds = kinds.Select(k => new { k.Kind, k.Count, k.Filed }),
+            Years = years.Select(y => new { y.Year, y.Count, y.Filed }),
         };
     }
 }
