@@ -14,6 +14,16 @@ function Step({ n, children }: { n: number; children: ReactNode }) {
   )
 }
 
+/** One "Key … / Text …" line, as the Shortcuts app lays out headers and form fields. */
+function Pair({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <span className="flex gap-2">
+      <span className="w-24 shrink-0 text-sm text-ink-soft">{label}</span>
+      <span className="min-w-0 wrap-anywhere">{children}</span>
+    </span>
+  )
+}
+
 /** Setting, value pairs for the "Get Contents of URL" action. */
 function RequestSettings({ fileValue }: { fileValue: string }) {
   const { t } = useTranslation()
@@ -23,17 +33,25 @@ function RequestSettings({ fileValue }: { fileValue: string }) {
     [
       t('settings:shortcut.request.headers'),
       <>
-        <code className="font-mono text-sm">Authorization</code> → <code className="break-all font-mono text-sm">Bearer {t('settings:shortcut.request.tokenPlaceholder')}</code>
+        <Pair label={t('settings:shortcut.request.keyLabel')}>
+          <code className="font-mono text-sm">Authorization</code>
+        </Pair>
+        <Pair label={t('settings:shortcut.request.textLabel')}>
+          <code className="font-mono text-sm">Bearer {t('settings:shortcut.request.tokenPlaceholder')}</code>
+        </Pair>
         <span className="mt-1 block text-sm text-ink-faint">{t('settings:shortcut.request.headersHint')}</span>
       </>,
     ],
+    [t('settings:shortcut.request.body'), t('settings:shortcut.request.bodyValue')],
     [
-      t('settings:shortcut.request.body'),
+      // Its own row: leaving this field out is the easiest way to end up with an upload that sends nothing.
+      t('settings:shortcut.request.fieldLabel'),
       <>
-        {t('settings:shortcut.request.bodyValue')}
-        <span className="mt-1 block text-sm text-ink-soft">
-          {t('settings:shortcut.request.field')} <code className="font-mono text-sm">file</code> → {fileValue}
-        </span>
+        <Pair label={t('settings:shortcut.request.keyLabel')}>
+          <code className="font-mono text-sm">file</code>
+        </Pair>
+        <Pair label={t('settings:shortcut.request.valueLabel')}>{fileValue}</Pair>
+        <span className="mt-1 block text-sm text-ink-faint">{t('settings:shortcut.request.field')}</span>
       </>,
     ],
   ]
@@ -55,7 +73,7 @@ function RequestSettings({ fileValue }: { fileValue: string }) {
  */
 export function ShortcutGuide() {
   const { t } = useTranslation()
-  const [variant, setVariant] = useState<Variant>('share')
+  const [variant, setVariant] = useState<Variant>('scan')
   const scan = variant === 'scan'
 
   return (
@@ -68,8 +86,8 @@ export function ShortcutGuide() {
         onChange={setVariant}
         className="mt-4 flex sm:inline-flex"
         options={[
-          { value: 'share', label: t('settings:shortcut.share.tab') },
           { value: 'scan', label: t('settings:shortcut.scan.tab') },
+          { value: 'share', label: t('settings:shortcut.share.tab') },
         ]}
       />
       <p className="mt-3 text-sm leading-relaxed text-ink-soft">{t(scan ? 'settings:shortcut.scan.about' : 'settings:shortcut.share.about')}</p>

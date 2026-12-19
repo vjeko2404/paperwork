@@ -117,11 +117,15 @@
       "url": "URL",
       "method": "Metoda",
       "headers": "Zaglavlja",
-      "headersHint": "Dodaj jedno zaglavlje. Svoj token zalijepi iza riječi „Bearer“, s razmakom između.",
+      "headersHint": "Dodaj jedno zaglavlje. Token dolazi iza riječi „Bearer“, s razmakom između.",
       "tokenPlaceholder": "<tvoj token>",
       "body": "Tijelo zahtjeva (Request Body)",
       "bodyValue": "Obrazac (Form)",
-      "field": "Dodaj jedno polje vrste Datoteka:"
+      "field": "Dodaj jedno polje vrste Datoteka. Bez njega se ništa ne šalje.",
+      "keyLabel": "Ključ (Key)",
+      "textLabel": "Tekst (Text)",
+      "valueLabel": "Vrijednost",
+      "fieldLabel": "Polje obrasca"
     },
     "scan": {
       "tab": "Jedan dodir (treba aplikaciju Actions)",

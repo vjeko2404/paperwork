@@ -117,11 +117,15 @@
       "url": "URL",
       "method": "Methode",
       "headers": "Header",
-      "headersHint": "Lege einen Header an. Füge dein Token hinter „Bearer“ ein, mit einem Leerzeichen dazwischen.",
+      "headersHint": "Lege einen Header an. Das Token steht hinter „Bearer“, mit einem Leerzeichen dazwischen.",
       "tokenPlaceholder": "<dein Token>",
       "body": "Haupttext anfordern (Request Body)",
       "bodyValue": "Formular (Form)",
-      "field": "Lege ein Feld vom Typ „Datei“ an:"
+      "field": "Lege ein Feld vom Typ „Datei“ an. Ohne dieses Feld wird nichts gesendet.",
+      "keyLabel": "Schlüssel (Key)",
+      "textLabel": "Text",
+      "valueLabel": "Wert",
+      "fieldLabel": "Formularfeld"
     },
     "scan": {
       "tab": "Ein Tipp (braucht die App „Actions“)",
