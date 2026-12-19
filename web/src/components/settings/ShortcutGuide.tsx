@@ -49,10 +49,13 @@ function RequestSettings({ fileValue }: { fileValue: string }) {
   )
 }
 
-/** Step by step: an iOS Shortcut that sends scans (or shared files) straight to the inbox. */
+/**
+ * Step by step: an iOS Shortcut that sends scans straight to the inbox. The built-in way goes through
+ * the Share menu, because Apple's own scan actions do not hand the scan to the next action.
+ */
 export function ShortcutGuide() {
   const { t } = useTranslation()
-  const [variant, setVariant] = useState<Variant>('scan')
+  const [variant, setVariant] = useState<Variant>('share')
   const scan = variant === 'scan'
 
   return (
@@ -65,8 +68,8 @@ export function ShortcutGuide() {
         onChange={setVariant}
         className="mt-4 flex sm:inline-flex"
         options={[
-          { value: 'scan', label: t('settings:shortcut.scan.tab') },
           { value: 'share', label: t('settings:shortcut.share.tab') },
+          { value: 'scan', label: t('settings:shortcut.scan.tab') },
         ]}
       />
       <p className="mt-3 text-sm leading-relaxed text-ink-soft">{t(scan ? 'settings:shortcut.scan.about' : 'settings:shortcut.share.about')}</p>

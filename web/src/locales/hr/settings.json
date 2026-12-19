@@ -105,7 +105,7 @@
   },
   "shortcut": {
     "title": "Postavi prečac na iPhoneu",
-    "intro": "Uz Appleovu aplikaciju Prečaci jednim dodirom skeniraš dokument i šalješ ga ovamo. Postavljanje traje oko pet minuta, i to samo jednom.",
+    "intro": "Prečac za iOS šalje skenove ovamo bez otvaranja ove stranice. Postavljanje traje oko pet minuta, i to samo jednom. Najjednostavniji način ne treba nikakvo postavljanje: otvori Paperwork u Safariju na iPhoneu i dodirni „Dodaj“. Tamo biraš kameru, fotografije ili Datoteke.",
     "variantLabel": "Vrsta prečaca",
     "steps": {
       "token": "Gore izradi token i drži ga pri ruci. Zalijepit ćeš ga u 4. koraku.",
@@ -124,18 +124,18 @@
       "field": "Dodaj jedno polje vrste Datoteka:"
     },
     "scan": {
-      "tab": "Skeniraj kamerom",
-      "about": "Ikona na početnom zaslonu koja otvara skener dokumenata i šalje rezultat.",
-      "input": "Dodaj radnju „Skeniraj dokument“ (Scan Document), a zatim radnju „Izradi PDF“ (Make PDF). Prva otvara skener kamere, a druga sve skenirane stranice pretvara u jedan PDF.",
-      "fileValue": "PDF (rezultat radnje „Izradi PDF“)",
-      "finish": "Dodirni tipku ⓘ i odaberi „Dodaj na početni zaslon“. Otada: dodirni ikonu, skeniraj stranice, dodirni „Spremi“. Trenutak kasnije dokument je u pristiglom."
+      "tab": "Jedan dodir (treba aplikaciju Actions)",
+      "about": "Jedan dodir otvara skener i šalje rezultat. Appleove vlastite radnje to ne mogu: „Skeniraj dokument“ (Datoteke) i „Skeniraj dokumente“ (Bilješke) ne prosljeđuju sken sljedećem koraku. Ova varijanta umjesto toga koristi aplikaciju „Actions“ autora Sindrea Sorhusa iz App Storea (iOS 26 ili noviji).",
+      "input": "Instaliraj Actions i jednom otvori aplikaciju. U prečac dodaj njezinu radnju „Scan Documents“, dodirni strelicu u njoj i uključi „Use PDF“. Ispod dodaj radnju „Čekaj na povratak“ (Wait to Return), a zatim „Dohvati međuspremnik“ (Get Clipboard).",
+      "fileValue": "Međuspremnik (rezultat radnje „Dohvati međuspremnik“)",
+      "finish": "Dodirni tipku ⓘ i odaberi „Dodaj na početni zaslon“. Otada: dodirni ikonu, skeniraj stranice, spremi. Prečaci se vraćaju i šalju dokument. Sken zamjenjuje ono što je bilo u međuspremniku."
     },
     "share": {
-      "tab": "Dijeli iz drugih aplikacija",
-      "about": "Stavka u izborniku dijeljenja, za PDF-ove i fotografije koje već imaš u Datotekama, Mailu ili Fotografijama.",
+      "tab": "Dijeli sken (bez dodatne aplikacije)",
+      "about": "Koristi samo ono što iPhone već ima. Skeniraš u aplikaciji Datoteke ili Bilješke i rezultat šalješ iz izbornika dijeljenja. Radi i za PDF-ove i fotografije iz Maila ili Fotografija.",
       "input": "Dodirni tipku ⓘ i uključi „Prikaži u listu dijeljenja“ (Show in Share Sheet). U retku „Primi“ na vrhu prečaca ograniči unos na PDF-ove i slike.",
       "fileValue": "Unos prečaca (Shortcut Input)",
-      "finish": "Gotovo. U bilo kojoj aplikaciji dodirni Dijeli i odaberi svoj prečac. Ako više fotografija treba postati jedan dokument, prije radnje „Dohvati sadržaj URL-a“ dodaj radnju „Izradi PDF“ i kao datoteku uzmi njezin rezultat."
+      "finish": "Za skeniranje: u aplikaciji Datoteke dodirni tipku ⋯, odaberi „Skeniraj dokumente“ (Scan Documents), skeniraj stranice i spremi. Zatim dodirni i drži spremljeni PDF, dodirni Dijeli i odaberi svoj prečac. Ako više fotografija treba postati jedan dokument, prije radnje „Dohvati sadržaj URL-a“ dodaj radnju „Izradi PDF“ i kao datoteku uzmi njezin rezultat."
     }
   },
   "appearance": {

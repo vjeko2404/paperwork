@@ -105,7 +105,7 @@
   },
   "shortcut": {
     "title": "Set up the iPhone Shortcut",
-    "intro": "With Apple's Shortcuts app, one tap scans a document and sends it here. Setting it up takes about five minutes, once.",
+    "intro": "An iOS Shortcut sends scans here without opening this page. Setting it up takes about five minutes, once. No setup at all is needed for the simplest way: open Paperwork in Safari on the phone and tap Add, which offers the camera, your photos and Files.",
     "variantLabel": "Kind of shortcut",
     "steps": {
       "token": "Create a token above and keep it at hand. You will paste it in step 4.",
@@ -124,18 +124,18 @@
       "field": "Add one field of the type File:"
     },
     "scan": {
-      "tab": "Scan with the camera",
-      "about": "An icon on your Home Screen that opens the document scanner and sends off the result.",
-      "input": "Add the action “Scan Document”, then the action “Make PDF”. The first opens the camera scanner, the second turns all scanned pages into one PDF.",
-      "fileValue": "PDF (the result of “Make PDF”)",
-      "finish": "Tap the ⓘ button and choose “Add to Home Screen”. From then on: tap the icon, scan the pages, tap Save. A moment later the document is in your inbox."
+      "tab": "One tap (needs the Actions app)",
+      "about": "One tap opens the scanner and sends the result. Apple's own actions cannot do this: “Scan Document” (Files) and “Scan Documents” (Notes) do not pass the scan on to the next step. This variant uses the app “Actions” by Sindre Sorhus from the App Store instead (iOS 26 or later).",
+      "input": "Install Actions and open it once. In your shortcut add its action “Scan Documents”, tap the arrow in it and switch on “Use PDF”. Below it add “Wait to Return”, then “Get Clipboard”.",
+      "fileValue": "Clipboard (the result of “Get Clipboard”)",
+      "finish": "Tap the ⓘ button and choose “Add to Home Screen”. From then on: tap the icon, scan the pages, save. Shortcuts comes back and sends the document. The scan replaces whatever was on the clipboard."
     },
     "share": {
-      "tab": "Share from other apps",
-      "about": "An entry in the Share menu, for PDFs and photos you already have in Files, Mail or Photos.",
+      "tab": "Share a scan (built in)",
+      "about": "Uses only what the iPhone already has. You scan in the Files or Notes app and send the result from the Share menu. It also works for PDFs and photos in Mail or Photos.",
       "input": "Tap the ⓘ button and switch on “Show in Share Sheet”. In the “Receive” line at the top of the shortcut, limit the input to PDFs and Images.",
       "fileValue": "Shortcut Input",
-      "finish": "Done. In any app, tap Share and choose your shortcut. To send several photos as one document, add the action “Make PDF” before “Get Contents of URL” and use its result as the file."
+      "finish": "To scan: in the Files app tap the ⋯ button, choose “Scan Documents”, scan the pages and save. Then touch and hold the saved PDF, tap Share and choose your shortcut. To send several photos as one document, add the action “Make PDF” before “Get Contents of URL” and use its result as the file."
     }
   },
   "appearance": {

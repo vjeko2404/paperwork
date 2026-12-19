@@ -105,7 +105,7 @@
   },
   "shortcut": {
     "title": "iPhone-Kurzbefehl einrichten",
-    "intro": "Mit Apples Kurzbefehle-App scannst du ein Dokument mit einem Tipp und schickst es hierher. Die Einrichtung dauert einmalig etwa fünf Minuten.",
+    "intro": "Ein iOS-Kurzbefehl schickt Scans hierher, ohne dass du diese Seite öffnest. Die Einrichtung dauert einmalig etwa fünf Minuten. Ganz ohne Einrichtung geht der einfachste Weg: Paperwork auf dem iPhone in Safari öffnen und auf „Hinzufügen“ tippen. Dort stehen Kamera, Fotos und Dateien zur Wahl.",
     "variantLabel": "Art des Kurzbefehls",
     "steps": {
       "token": "Erstelle oben ein Token und halte es bereit. Du fügst es in Schritt 4 ein.",
@@ -124,18 +124,18 @@
       "field": "Lege ein Feld vom Typ „Datei“ an:"
     },
     "scan": {
-      "tab": "Mit der Kamera scannen",
-      "about": "Ein Symbol auf dem Home-Bildschirm, das den Dokumentenscanner öffnet und das Ergebnis abschickt.",
-      "input": "Füge die Aktion „Dokument scannen“ (Scan Document) hinzu, danach die Aktion „PDF erstellen“ (Make PDF). Die erste öffnet den Kamerascanner, die zweite macht aus allen gescannten Seiten eine PDF.",
-      "fileValue": "PDF (das Ergebnis von „PDF erstellen“)",
-      "finish": "Tippe auf die ⓘ-Taste und wähle „Zum Home-Bildschirm“. Ab dann: Symbol antippen, Seiten scannen, auf „Sichern“ tippen. Kurz darauf liegt das Dokument in deinem Eingang."
+      "tab": "Ein Tipp (braucht die App „Actions“)",
+      "about": "Ein Tipp öffnet den Scanner und schickt das Ergebnis ab. Apples eigene Aktionen können das nicht: „Dokument scannen“ (Dateien) und „Dokumente scannen“ (Notizen) geben den Scan nicht an den nächsten Schritt weiter. Diese Variante nutzt stattdessen die App „Actions“ von Sindre Sorhus aus dem App Store (ab iOS 26).",
+      "input": "Installiere Actions und öffne die App einmal. Füge im Kurzbefehl deren Aktion „Scan Documents“ hinzu, tippe darin auf den Pfeil und schalte „Use PDF“ ein. Füge darunter „Auf Rückkehr warten“ (Wait to Return) und dann „Zwischenablage abrufen“ (Get Clipboard) hinzu.",
+      "fileValue": "Zwischenablage (das Ergebnis von „Zwischenablage abrufen“)",
+      "finish": "Tippe auf die ⓘ-Taste und wähle „Zum Home-Bildschirm“. Ab dann: Symbol antippen, Seiten scannen, sichern. Kurzbefehle kommt zurück und schickt das Dokument ab. Der Scan ersetzt, was vorher in der Zwischenablage war."
     },
     "share": {
-      "tab": "Aus anderen Apps teilen",
-      "about": "Ein Eintrag im Teilen-Menü, für PDFs und Fotos, die du schon in Dateien, Mail oder Fotos hast.",
+      "tab": "Scan teilen (ohne Zusatz-App)",
+      "about": "Nutzt nur, was das iPhone schon mitbringt. Du scannst in der App „Dateien“ oder „Notizen“ und schickst das Ergebnis über das Teilen-Menü. Das geht auch mit PDFs und Fotos aus Mail oder Fotos.",
       "input": "Tippe auf die ⓘ-Taste und schalte „Im Share-Sheet anzeigen“ ein. Beschränke in der Zeile „Empfangen“ ganz oben im Kurzbefehl die Eingabe auf PDFs und Bilder.",
       "fileValue": "Kurzbefehleingabe (Shortcut Input)",
-      "finish": "Fertig. Tippe in einer beliebigen App auf „Teilen“ und wähle deinen Kurzbefehl. Sollen mehrere Fotos ein Dokument werden, füge vor „Inhalte von URL abrufen“ die Aktion „PDF erstellen“ ein und nimm deren Ergebnis als Datei."
+      "finish": "Zum Scannen: In der App „Dateien“ auf die ⋯-Taste tippen, „Dokumente scannen“ wählen, die Seiten scannen und sichern. Danach die gesicherte PDF gedrückt halten, auf „Teilen“ tippen und deinen Kurzbefehl wählen. Sollen mehrere Fotos ein Dokument werden, füge vor „Inhalte von URL abrufen“ die Aktion „PDF erstellen“ ein und nimm deren Ergebnis als Datei."
     }
   },
   "appearance": {
