@@ -184,6 +184,25 @@
     "repeat": "Repeat new password",
     "change": "Change password",
     "changed": "Password changed.",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "twoStep": {
+      "menu": "Two-step sign-in",
+      "offIntro": "With two-step sign-in, signing in takes your password and a six-digit code from an authenticator app on your phone. Someone who learns the password alone cannot get in. Phone and assistant tokens keep working as they are.",
+      "start": "Set up",
+      "scan": "Scan this with your authenticator app (Aegis, Google Authenticator, 1Password, …), or type the key in by hand.",
+      "key": "Key",
+      "code": "Code from the app",
+      "codeHint": "Six digits. This proves the app is set up; nothing changes before that.",
+      "switchOn": "Switch on",
+      "codesTitle": "Save your recovery codes",
+      "codesIntro": "If you lose the phone, each of these codes signs you in once, in place of the code from the app. Keep them somewhere safe, away from the phone. They are shown only this once.",
+      "codesDone": "I have saved them",
+      "on": "On since {{date}}.",
+      "codesLeft": "Unused recovery codes: {{n}}.",
+      "onHint": "Enter your password to get new recovery codes (the old ones stop working) or to switch two-step sign-in off.",
+      "newCodes": "New recovery codes",
+      "switchOff": "Switch off",
+      "switchedOff": "Two-step sign-in is off."
+    }
   }
 }

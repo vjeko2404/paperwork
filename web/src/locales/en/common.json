@@ -103,7 +103,7 @@
   },
   "errors": {
     "invalid_password": "That password is not right.",
-    "too_many_attempts": "Too many wrong passwords. Try again in a few minutes.",
+    "too_many_attempts": "Too many failed attempts. Try again in a few minutes.",
     "weak_password": "The password needs at least 8 characters.",
     "setup_done": "A password has already been set. Please sign in.",
     "unauthorized": "You have been signed out. Please sign in again.",
@@ -114,6 +114,8 @@
     "no_api_key": "No API key is set on the server, so documents cannot be read yet.",
     "bad_request": "That request was not valid.",
     "network": "The server cannot be reached. Check your connection.",
-    "unknown": "Something went wrong."
+    "unknown": "Something went wrong.",
+    "invalid_login": "The password or the code is not right.",
+    "invalid_code": "That code is not right."
   }
 }

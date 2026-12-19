@@ -32,6 +32,10 @@ const EVENTS = new Set([
   'login_failed',
   'token_created',
   'token_removed',
+  'totp_enabled',
+  'totp_disabled',
+  'recovery_code_used',
+  'recovery_codes_renewed',
   'reading_model_changed',
   'reread_model_changed',
   'started',
@@ -48,6 +52,7 @@ function describe(entry: LogEntry, t: TFunction): string {
     count: typeof d.pages === 'number' ? d.pages : 0,
     model: text(d.model),
     name: text(d.name),
+    left: text(d.left),
     path: text(d.path),
     seconds: text(d.seconds),
     cost:

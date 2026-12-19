@@ -103,7 +103,7 @@
   },
   "errors": {
     "invalid_password": "Lozinka nije točna.",
-    "too_many_attempts": "Previše pogrešnih lozinki. Pokušajte ponovno za nekoliko minuta.",
+    "too_many_attempts": "Previše neuspjelih pokušaja. Pokušajte ponovno za nekoliko minuta.",
     "weak_password": "Lozinka mora imati najmanje 8 znakova.",
     "setup_done": "Lozinka je već postavljena. Prijavi se.",
     "unauthorized": "Odjavljen si. Prijavi se ponovno.",
@@ -114,6 +114,8 @@
     "no_api_key": "Na poslužitelju nije postavljen API ključ pa se dokumenti još ne mogu čitati.",
     "bad_request": "Zahtjev nije bio ispravan.",
     "network": "Poslužitelj nije dostupan. Provjeri vezu.",
-    "unknown": "Nešto je pošlo po zlu."
+    "unknown": "Nešto je pošlo po zlu.",
+    "invalid_login": "Lozinka ili kôd nisu točni.",
+    "invalid_code": "Taj kôd nije točan."
   }
 }

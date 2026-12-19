@@ -184,6 +184,25 @@
     "repeat": "Neues Passwort wiederholen",
     "change": "Passwort ändern",
     "changed": "Passwort geändert.",
-    "signOut": "Abmelden"
+    "signOut": "Abmelden",
+    "twoStep": {
+      "menu": "Anmeldung in zwei Schritten",
+      "offIntro": "Mit der Anmeldung in zwei Schritten brauchst du zum Anmelden dein Passwort und einen sechsstelligen Code aus einer Authenticator-App auf dem Handy. Wer nur das Passwort kennt, kommt nicht hinein. Handy- und Assistenten-Tokens funktionieren weiter wie bisher.",
+      "start": "Einrichten",
+      "scan": "Scanne das mit deiner Authenticator-App (Aegis, Google Authenticator, 1Password, …) oder tippe den Schlüssel von Hand ein.",
+      "key": "Schlüssel",
+      "code": "Code aus der App",
+      "codeHint": "Sechs Ziffern. Damit ist belegt, dass die App eingerichtet ist; vorher ändert sich nichts.",
+      "switchOn": "Einschalten",
+      "codesTitle": "Wiederherstellungscodes sichern",
+      "codesIntro": "Wenn das Handy weg ist, meldet dich jeder dieser Codes einmal an, anstelle des Codes aus der App. Bewahre sie sicher auf, getrennt vom Handy. Sie werden nur dieses eine Mal angezeigt.",
+      "codesDone": "Ich habe sie gesichert",
+      "on": "Eingeschaltet seit {{date}}.",
+      "codesLeft": "Unbenutzte Wiederherstellungscodes: {{n}}.",
+      "onHint": "Gib dein Passwort ein, um neue Wiederherstellungscodes zu erhalten (die alten gelten dann nicht mehr) oder um die Anmeldung in zwei Schritten auszuschalten.",
+      "newCodes": "Neue Wiederherstellungscodes",
+      "switchOff": "Ausschalten",
+      "switchedOff": "Die Anmeldung in zwei Schritten ist ausgeschaltet."
+    }
   }
 }

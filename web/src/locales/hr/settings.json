@@ -184,6 +184,25 @@
     "repeat": "Ponovi novu lozinku",
     "change": "Promijeni lozinku",
     "changed": "Lozinka je promijenjena.",
-    "signOut": "Odjavi se"
+    "signOut": "Odjavi se",
+    "twoStep": {
+      "menu": "Prijava u dva koraka",
+      "offIntro": "Uz prijavu u dva koraka za prijavu trebaš lozinku i šesteroznamenkasti kôd iz aplikacije za autentifikaciju na mobitelu. Tko zna samo lozinku, ne može ući. Tokeni za mobitel i asistenta rade kao i dosad.",
+      "start": "Postavi",
+      "scan": "Skeniraj ovo aplikacijom za autentifikaciju (Aegis, Google Authenticator, 1Password, …) ili ručno upiši ključ.",
+      "key": "Ključ",
+      "code": "Kôd iz aplikacije",
+      "codeHint": "Šest znamenki. Time se potvrđuje da je aplikacija postavljena; prije toga ništa se ne mijenja.",
+      "switchOn": "Uključi",
+      "codesTitle": "Spremi kodove za oporavak",
+      "codesIntro": "Ako izgubiš mobitel, svaki od ovih kodova prijavljuje te jednom, umjesto koda iz aplikacije. Čuvaj ih na sigurnom, odvojeno od mobitela. Prikazuju se samo ovaj jedan put.",
+      "codesDone": "Spremio sam ih",
+      "on": "Uključeno od {{date}}.",
+      "codesLeft": "Neiskorišteni kodovi za oporavak: {{n}}.",
+      "onHint": "Upiši lozinku da dobiješ nove kodove za oporavak (stari tada prestaju vrijediti) ili da isključiš prijavu u dva koraka.",
+      "newCodes": "Novi kodovi za oporavak",
+      "switchOff": "Isključi",
+      "switchedOff": "Prijava u dva koraka je isključena."
+    }
   }
 }

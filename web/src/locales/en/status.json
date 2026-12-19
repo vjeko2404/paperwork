@@ -90,14 +90,18 @@
       "model_retry": "{{model}} did not answer properly, trying again: {{message}}",
       "deleted": "Document deleted",
       "signed_in": "Signed in",
-      "login_failed": "Sign-in attempt with a wrong password",
+      "login_failed": "Sign-in attempt with a wrong password or code",
       "token_created": "Token “{{name}}” created",
       "token_removed": "Token “{{name}}” revoked",
       "reading_model_changed": "Reading model changed to {{model}}",
       "reread_model_changed": "Model for reading again changed to {{model}}",
       "started": "Paperwork started",
       "server_error": "Server error at {{path}}: {{message}}",
-      "rate_failed": "The euro exchange rate could not be updated: {{message}}"
+      "rate_failed": "The euro exchange rate could not be updated: {{message}}",
+      "totp_enabled": "Two-step sign-in switched on",
+      "totp_disabled": "Two-step sign-in switched off",
+      "recovery_code_used": "Signed in with a recovery code (left: {{left}})",
+      "recovery_codes_renewed": "New recovery codes created"
     }
   }
 }

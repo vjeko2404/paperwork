@@ -192,6 +192,15 @@ export interface CreatedToken {
 export interface AuthState {
   setupNeeded: boolean
   authenticated: boolean
+  /** Signing in also takes a code from the authenticator app. */
+  totpEnabled: boolean
+}
+
+export interface TotpStatus {
+  enabled: boolean
+  enabledAt: string | null
+  /** Unused recovery codes. */
+  recoveryCodes: number
 }
 
 /** Money spent on reading in a stretch of time. `eur` is null while no exchange rate is known. */

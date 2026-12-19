@@ -90,14 +90,18 @@
       "model_retry": "{{model}} hat nicht richtig geantwortet, neuer Versuch: {{message}}",
       "deleted": "Dokument gelöscht",
       "signed_in": "Angemeldet",
-      "login_failed": "Anmeldeversuch mit falschem Passwort",
+      "login_failed": "Anmeldeversuch mit falschem Passwort oder Code",
       "token_created": "Token „{{name}}“ erstellt",
       "token_removed": "Token „{{name}}“ widerrufen",
       "reading_model_changed": "Lesemodell geändert auf {{model}}",
       "reread_model_changed": "Modell für erneutes Lesen geändert auf {{model}}",
       "started": "Paperwork gestartet",
       "server_error": "Serverfehler bei {{path}}: {{message}}",
-      "rate_failed": "Der Euro-Wechselkurs konnte nicht aktualisiert werden: {{message}}"
+      "rate_failed": "Der Euro-Wechselkurs konnte nicht aktualisiert werden: {{message}}",
+      "totp_enabled": "Anmeldung in zwei Schritten eingeschaltet",
+      "totp_disabled": "Anmeldung in zwei Schritten ausgeschaltet",
+      "recovery_code_used": "Mit einem Wiederherstellungscode angemeldet (übrig: {{left}})",
+      "recovery_codes_renewed": "Neue Wiederherstellungscodes erstellt"
     }
   }
 }

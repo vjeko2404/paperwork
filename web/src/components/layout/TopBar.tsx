@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { NavLink } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import { Activity, CircleUserRound, KeyRound, Languages, LogOut, Monitor, Moon, Sun, type LucideIcon } from 'lucide-react'
+import { Activity, CircleUserRound, KeyRound, Languages, LogOut, Monitor, Moon, ShieldCheck, Sun, type LucideIcon } from 'lucide-react'
 import type { Language } from '@/api/types'
 import { Menu } from '@/components/ui/Menu'
 import { usePatchSettings } from '@/hooks/useSettings'
@@ -13,6 +13,9 @@ import { LANGUAGES } from '@/locales/languages'
 import { useAuth } from '@/providers/AuthProvider'
 import { useTheme, type Theme } from '@/providers/ThemeProvider'
 import { PasswordDialog } from './PasswordDialog'
+
+// Loaded when first opened: it brings the QR code generator, which nothing else needs.
+const TwoStepDialog = lazy(() => import('./TwoStepDialog').then((m) => ({ default: m.TwoStepDialog })))
 
 const THEMES: { value: Theme; icon: LucideIcon }[] = [
   { value: 'system', icon: Monitor },
@@ -32,6 +35,7 @@ export function TopBar({ className }: { className?: string }) {
   const patch = usePatchSettings()
   const auth = useAuth()
   const [changingPassword, setChangingPassword] = useState(false)
+  const [twoStep, setTwoStep] = useState(false)
 
   const changeLanguage = (language: Language) => {
     setLanguage(language) // immediately, and remembered for the login screen
@@ -83,6 +87,7 @@ export function TopBar({ className }: { className?: string }) {
           label={t('settings:account.menu')}
           items={[
             { label: t('settings:account.change'), icon: KeyRound, onSelect: () => setChangingPassword(true) },
+            { label: t('settings:account.twoStep.menu'), icon: ShieldCheck, onSelect: () => setTwoStep(true) },
             {
               label: t('settings:account.signOut'),
               icon: LogOut,
@@ -94,6 +99,11 @@ export function TopBar({ className }: { className?: string }) {
         </Menu>
       </div>
       {changingPassword && <PasswordDialog onClose={() => setChangingPassword(false)} />}
+      {twoStep && (
+        <Suspense fallback={null}>
+          <TwoStepDialog onClose={() => setTwoStep(false)} />
+        </Suspense>
+      )}
     </header>
   )
 }

@@ -30,9 +30,12 @@ public class Db
         c.Execute("PRAGMA journal_mode=WAL;");
         var hadUsage = c.ExecuteScalar<int>("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'usage'") > 0;
         c.Execute(Schema);
-        // Tokens from before assistants could connect are all phone tokens.
-        if (c.ExecuteScalar<int>("SELECT COUNT(*) FROM pragma_table_info('ingest_tokens') WHERE name = 'scope'") == 0)
-            c.Execute("ALTER TABLE ingest_tokens ADD COLUMN scope TEXT NOT NULL DEFAULT 'ingest'");
+        // Columns added after the first release. Tokens from before assistants could connect are all phone tokens.
+        AddColumn(c, "ingest_tokens", "scope", "TEXT NOT NULL DEFAULT 'ingest'");
+        AddColumn(c, "account", "totp_secret", "TEXT");
+        AddColumn(c, "account", "totp_pending", "TEXT");
+        AddColumn(c, "account", "totp_enabled_at", "TEXT");
+        AddColumn(c, "account", "totp_last_step", "INTEGER NOT NULL DEFAULT 0");
         // Archives older than the usage table only know one sum per document; carry those over once.
         if (!hadUsage)
             c.Execute(
@@ -43,11 +46,29 @@ public class Db
                 """);
     }
 
+    private static void AddColumn(SqliteConnection c, string table, string column, string definition)
+    {
+        if (c.ExecuteScalar<int>("SELECT COUNT(*) FROM pragma_table_info(@table) WHERE name = @column", new { table, column }) == 0)
+            c.Execute($"ALTER TABLE {table} ADD COLUMN {column} {definition}");
+    }
+
     private const string Schema = """
         CREATE TABLE IF NOT EXISTS account (
             id            INTEGER PRIMARY KEY CHECK (id = 1),
             password_hash TEXT NOT NULL,
-            created_at    TEXT NOT NULL
+            created_at    TEXT NOT NULL,
+            -- Two-step sign-in. totp_secret set = on. It has to be stored readable (a code is
+            -- computed from it), unlike the password. totp_pending is a secret being set up that no
+            -- code has confirmed yet. totp_last_step is the newest 30-second step a code was
+            -- accepted for, so that no code works twice.
+            totp_secret     TEXT,
+            totp_pending    TEXT,
+            totp_enabled_at TEXT,
+            totp_last_step  INTEGER NOT NULL DEFAULT 0
+        );
+        -- The way in when the phone with the authenticator is gone. Each works once; only hashes are kept.
+        CREATE TABLE IF NOT EXISTS recovery_codes (
+            code_hash TEXT PRIMARY KEY
         );
         CREATE TABLE IF NOT EXISTS sessions (
             token_hash TEXT PRIMARY KEY,

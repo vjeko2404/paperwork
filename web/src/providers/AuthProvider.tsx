@@ -10,7 +10,9 @@ interface AuthContextValue {
   failed: boolean
   retry: () => void
   setup: (password: string) => Promise<void>
-  login: (password: string) => Promise<void>
+  login: (password: string, code?: string) => Promise<void>
+  /** Two-step sign-in was switched on or off; the sign-in form goes by this. */
+  totpChanged: (enabled: boolean) => void
   logout: () => Promise<void>
 }
 
@@ -25,6 +27,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const onExpired = () => {
       qc.setQueryData<AuthState>(KEY, (s) => (s ? { ...s, authenticated: false } : s))
+      // Another browser may have switched two-step sign-in on meanwhile, which is one way to end up here.
+      void qc.invalidateQueries({ queryKey: KEY })
     }
     window.addEventListener(SESSION_EXPIRED_EVENT, onExpired)
     return () => window.removeEventListener(SESSION_EXPIRED_EVENT, onExpired)
@@ -32,7 +36,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signedIn = () => {
     qc.removeQueries({ predicate: (q) => q.queryKey[0] !== 'auth' })
-    qc.setQueryData<AuthState>(KEY, { setupNeeded: false, authenticated: true })
+    qc.setQueryData<AuthState>(KEY, (s) => ({ setupNeeded: false, authenticated: true, totpEnabled: s?.totpEnabled ?? false }))
   }
 
   const value: AuthContextValue = {
@@ -43,13 +47,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await authApi.setup(password)
       signedIn()
     },
-    login: async (password) => {
-      await authApi.login(password)
+    login: async (password, code) => {
+      await authApi.login(password, code)
       signedIn()
     },
+    totpChanged: (enabled) => qc.setQueryData<AuthState>(KEY, (s) => (s ? { ...s, totpEnabled: enabled } : s)),
     logout: async () => {
       await authApi.logout()
-      qc.setQueryData<AuthState>(KEY, { setupNeeded: false, authenticated: false })
+      qc.setQueryData<AuthState>(KEY, (s) => ({ setupNeeded: false, authenticated: false, totpEnabled: s?.totpEnabled ?? false }))
       qc.removeQueries({ predicate: (q) => q.queryKey[0] !== 'auth' })
     },
   }

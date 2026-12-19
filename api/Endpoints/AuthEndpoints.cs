@@ -5,6 +5,8 @@ using Paperwork.Status;
 namespace Paperwork.Endpoints;
 
 public record PasswordBody(string? Password);
+public record LoginBody(string? Password, string? Code);
+public record CodeBody(string? Code);
 public record ChangePasswordBody(string? Current, string? Next);
 public record NameBody(string? Name);
 public record TokenBody(string? Name, string? Scope);
@@ -19,6 +21,8 @@ public static class AuthEndpoints
         {
             setupNeeded = auth.SetupNeeded(),
             authenticated = http.User.HasClaim("scope", "session"),
+            // So the sign-in form knows to ask for a code as well.
+            totpEnabled = auth.TotpEnabled(),
         }).AllowAnonymous();
 
         g.MapPost("/setup", (PasswordBody body, HttpContext http, AuthStore auth) =>
@@ -28,15 +32,20 @@ public static class AuthEndpoints
             return Results.NoContent();
         }).AllowAnonymous();
 
-        g.MapPost("/login", (PasswordBody body, HttpContext http, AuthStore auth, ActivityLog activity) =>
+        g.MapPost("/login", (LoginBody body, HttpContext http, AuthStore auth, ActivityLog activity) =>
         {
-            if (auth.SetupNeeded() || !auth.CheckPassword(body.Password ?? ""))
+            var result = auth.SetupNeeded() ? SignInResult.Refused : auth.SignIn(body.Password ?? "", body.Code);
+            if (result == SignInResult.Refused)
             {
                 activity.Warn("login_failed");
-                throw new ApiException(401, "invalid_password", "Wrong password");
+                throw auth.TotpEnabled()
+                    ? new ApiException(401, "invalid_login", "Wrong password or code")
+                    : new ApiException(401, "invalid_password", "Wrong password");
             }
             http.Response.Cookies.Append(AuthStore.Cookie, auth.CreateSession(), AuthStore.CookieOptions(http.Request));
             activity.Info("signed_in");
+            if (result == SignInResult.OkByRecoveryCode)
+                activity.Warn("recovery_code_used", detail: new { left = auth.TotpStatus().RecoveryCodes });
             return Results.NoContent();
         }).AllowAnonymous();
 
@@ -53,6 +62,29 @@ public static class AuthEndpoints
             auth.ChangePassword(body.Current ?? "", body.Next ?? "");
             http.Response.Cookies.Append(AuthStore.Cookie, auth.CreateSession(), AuthStore.CookieOptions(http.Request));
             return Results.NoContent();
+        });
+
+        // Two-step sign-in with an authenticator app. Switching it on, off, or getting new recovery
+        // codes asks for the password again: a browser left signed in must not be enough.
+        g.MapGet("/totp", (AuthStore auth) => auth.TotpStatus());
+        g.MapPost("/totp/setup", (PasswordBody body, AuthStore auth) => new { secret = auth.BeginTotp(body.Password ?? "") });
+        g.MapPost("/totp/enable", (CodeBody body, HttpContext http, AuthStore auth, ActivityLog activity) =>
+        {
+            var recoveryCodes = auth.EnableTotp(body.Code, http.Request.Cookies[AuthStore.Cookie]);
+            activity.Info("totp_enabled");
+            return new { recoveryCodes };
+        });
+        g.MapPost("/totp/disable", (PasswordBody body, AuthStore auth, ActivityLog activity) =>
+        {
+            auth.DisableTotp(body.Password ?? "");
+            activity.Warn("totp_disabled");
+            return Results.NoContent();
+        });
+        g.MapPost("/totp/recovery-codes", (PasswordBody body, AuthStore auth, ActivityLog activity) =>
+        {
+            var recoveryCodes = auth.RenewRecoveryCodes(body.Password ?? "");
+            activity.Info("recovery_codes_renewed");
+            return new { recoveryCodes };
         });
 
         // Tokens for the iPhone Shortcut (scope "ingest", the default) and for an assistant that

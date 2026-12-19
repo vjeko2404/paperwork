@@ -94,6 +94,25 @@ with the original PDF and its page images. Back up that folder; restoring it res
 
 The API key is read from a file or an environment variable and is never stored in the database.
 
+## Two-step sign-in
+
+One password protects the archive. If the app can be reached from the internet, add a second step:
+in the account menu (top right) choose **Two-step sign-in**, scan the QR code with an authenticator
+app (Aegis, Google Authenticator, 1Password and the like) and confirm with a code from it. From
+then on signing in takes the password and the app's current six-digit code.
+
+- You get ten **recovery codes** when you switch it on. Each signs you in once in place of the
+  app's code. Keep them away from the phone; the account menu makes new ones.
+- Phone tokens and assistant tokens are not affected: each can do only its one thing.
+- Eight wrong passwords or codes within ten minutes pause all sign-in attempts for a while.
+- Phone gone and no recovery code left? On the server, with `sqlite3` installed, this switches it
+  off again (the password stays):
+
+```bash
+sqlite3 data/paperwork.sqlite "UPDATE account SET totp_secret = NULL, totp_pending = NULL, \
+  totp_enabled_at = NULL, totp_last_step = 0; DELETE FROM recovery_codes;"
+```
+
 ## Status
 
 The Status page answers three questions:
@@ -164,7 +183,8 @@ Errors are `{ "error": code, "message": text }`.
 | `/api/tokens` | Phone tokens (`scope: "ingest"`, the default) and assistant tokens (`scope: "read"`) |
 | `GET /api/status`, `GET /api/status/balance` | Costs (`tz` = minutes east of UTC, for month boundaries), storage and counts; OpenRouter credit left |
 | `GET /api/log` | The activity log, newest first: `limit`, `before` (an entry id), `level=problems` |
-| `/api/auth/*` | First-run setup, sign in and out, change password |
+| `/api/auth/*` | First-run setup, sign in (`password`, and `code` with two-step sign-in on) and out, change password |
+| `/api/auth/totp`, `/totp/setup` · `/enable` · `/disable` · `/recovery-codes` | Two-step sign-in: state, start (new secret), confirm with a code, switch off, new recovery codes |
 
 ## Development
 

@@ -20,14 +20,21 @@ import type {
   SettingsPatch,
   Status,
   TokenScope,
+  TotpStatus,
 } from './types'
 
 export const authApi = {
   state: () => api.get<AuthState>('/auth/state'),
   setup: (password: string) => api.post('/auth/setup', { password }),
-  login: (password: string) => api.post('/auth/login', { password }),
+  login: (password: string, code?: string) => api.post('/auth/login', { password, code }),
   logout: () => api.post('/auth/logout'),
   changePassword: (current: string, next: string) => api.post('/auth/password', { current, next }),
+  totp: () => api.get<TotpStatus>('/auth/totp'),
+  /** Starts setting up two-step sign-in: the secret for the authenticator app. Nothing is on yet. */
+  totpSetup: (password: string) => api.post<{ secret: string }>('/auth/totp/setup', { password }),
+  totpEnable: (code: string) => api.post<{ recoveryCodes: string[] }>('/auth/totp/enable', { code }),
+  totpDisable: (password: string) => api.post('/auth/totp/disable', { password }),
+  newRecoveryCodes: (password: string) => api.post<{ recoveryCodes: string[] }>('/auth/totp/recovery-codes', { password }),
 }
 
 export const documentsApi = {

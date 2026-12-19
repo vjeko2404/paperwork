@@ -90,14 +90,18 @@
       "model_retry": "{{model}} nije ispravno odgovorio, novi pokušaj: {{message}}",
       "deleted": "Dokument obrisan",
       "signed_in": "Prijava",
-      "login_failed": "Pokušaj prijave s pogrešnom lozinkom",
+      "login_failed": "Pokušaj prijave s pogrešnom lozinkom ili kodom",
       "token_created": "Token „{{name}}” stvoren",
       "token_removed": "Token „{{name}}” opozvan",
       "reading_model_changed": "Model za čitanje promijenjen u {{model}}",
       "reread_model_changed": "Model za ponovno čitanje promijenjen u {{model}}",
       "started": "Paperwork pokrenut",
       "server_error": "Pogreška poslužitelja na {{path}}: {{message}}",
-      "rate_failed": "Tečaj eura nije se mogao osvježiti: {{message}}"
+      "rate_failed": "Tečaj eura nije se mogao osvježiti: {{message}}",
+      "totp_enabled": "Prijava u dva koraka uključena",
+      "totp_disabled": "Prijava u dva koraka isključena",
+      "recovery_code_used": "Prijava kodom za oporavak (preostalo: {{left}})",
+      "recovery_codes_renewed": "Izrađeni novi kodovi za oporavak"
     }
   }
 }

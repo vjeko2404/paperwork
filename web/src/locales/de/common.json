@@ -103,7 +103,7 @@
   },
   "errors": {
     "invalid_password": "Das Passwort stimmt nicht.",
-    "too_many_attempts": "Zu viele falsche Passwörter. Bitte in ein paar Minuten erneut versuchen.",
+    "too_many_attempts": "Zu viele Fehlversuche. Bitte in ein paar Minuten erneut versuchen.",
     "weak_password": "Das Passwort braucht mindestens 8 Zeichen.",
     "setup_done": "Es wurde bereits ein Passwort festgelegt. Bitte melde dich an.",
     "unauthorized": "Du wurdest abgemeldet. Bitte melde dich erneut an.",
@@ -114,6 +114,8 @@
     "no_api_key": "Auf dem Server ist kein API-Schlüssel hinterlegt, deshalb können Dokumente noch nicht gelesen werden.",
     "bad_request": "Diese Anfrage war ungültig.",
     "network": "Der Server ist nicht erreichbar. Prüfe deine Verbindung.",
-    "unknown": "Etwas ist schiefgelaufen."
+    "unknown": "Etwas ist schiefgelaufen.",
+    "invalid_login": "Passwort oder Code stimmt nicht.",
+    "invalid_code": "Dieser Code stimmt nicht."
   }
 }

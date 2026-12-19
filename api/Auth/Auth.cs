@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
@@ -40,6 +41,75 @@ public static class PasswordHasher
     }
 }
 
+/// <summary>Time-based one-time codes (RFC 6238) with the parameters every authenticator app
+/// understands: HMAC-SHA1, six digits, a new code every 30 seconds.</summary>
+public static class Totp
+{
+    private const int Period = 30;
+    private const string Base32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+
+    /// <summary>160 random bits, as the base32 text an authenticator app takes.</summary>
+    public static string NewSecret()
+    {
+        var bytes = RandomNumberGenerator.GetBytes(20);
+        var sb = new StringBuilder(32);
+        for (int i = 0, buffer = 0, bits = 0; i < bytes.Length; i++)
+        {
+            buffer = (buffer << 8) | bytes[i];
+            for (bits += 8; bits >= 5; bits -= 5)
+                sb.Append(Base32[(buffer >> (bits - 5)) & 31]);
+        }
+        return sb.ToString();
+    }
+
+    private static byte[] Key(string secret)
+    {
+        var bytes = new List<byte>(20);
+        int buffer = 0, bits = 0;
+        foreach (var ch in secret.ToUpperInvariant())
+        {
+            var value = Base32.IndexOf(ch);
+            if (value < 0)
+                continue;
+            buffer = ((buffer << 5) | value) & 0xFFFF;
+            bits += 5;
+            if (bits >= 8)
+            {
+                bits -= 8;
+                bytes.Add((byte)(buffer >> bits));
+            }
+        }
+        return bytes.ToArray();
+    }
+
+    public static string Code(string secret, long step)
+    {
+        Span<byte> counter = stackalloc byte[8];
+        BinaryPrimitives.WriteInt64BigEndian(counter, step);
+        Span<byte> mac = stackalloc byte[20];
+        HMACSHA1.HashData(Key(secret), counter, mac);
+        var at = mac[19] & 0x0F;
+        var number = ((mac[at] & 0x7F) << 24) | (mac[at + 1] << 16) | (mac[at + 2] << 8) | mac[at + 3];
+        return (number % 1_000_000).ToString("000000");
+    }
+
+    /// <summary>The time step a code belongs to, or null when it is not a current code. The phone's
+    /// clock may be one step (30 seconds) off either way.</summary>
+    public static long? Match(string secret, string code, DateTimeOffset now)
+    {
+        var current = now.ToUnixTimeSeconds() / Period;
+        var given = Encoding.ASCII.GetBytes(code);
+        long? found = null;
+        foreach (var step in (long[])[current - 1, current, current + 1])
+            if (CryptographicOperations.FixedTimeEquals(Encoding.ASCII.GetBytes(Code(secret, step)), given))
+                found ??= step;
+        return found;
+    }
+}
+
+public enum SignInResult { Ok, OkByRecoveryCode, Refused }
+public record TotpStatus(bool Enabled, string? EnabledAt, int RecoveryCodes);
+
 public record TokenDto(long Id, string Name, string Scope, string Prefix, string CreatedAt, string? LastUsedAt);
 
 /// <summary>One account, browser sessions, and the long-lived tokens: the iPhone Shortcut's
@@ -51,9 +121,14 @@ public class AuthStore(Db db)
     public const string ReadScope = "read";
     private static readonly TimeSpan SessionLifetime = TimeSpan.FromDays(60);
 
-    // Slows down password guessing if the app is reachable from outside: 8 failures per 10 minutes.
+    // Slows down guessing if the app is reachable from outside: 8 failures per 10 minutes, wrong
+    // passwords and wrong sign-in codes counted together. That also makes six-digit codes safe to rely on.
     private readonly Lock _gate = new();
     private readonly Queue<DateTime> _failures = new();
+    private const int RecoveryCodeCount = 10;
+    private const int RecoveryCodeLength = 12;
+    // No 0/o, 1/l/i: recovery codes get written down and typed back in.
+    private const string RecoveryAlphabet = "abcdefghjkmnpqrstuvwxyz23456789";
 
     public bool SetupNeeded()
     {
@@ -84,10 +159,132 @@ public class AuthStore(Db db)
         var hash = c.QuerySingleOrDefault<string>("SELECT password_hash FROM account WHERE id = 1");
         var ok = hash is not null && PasswordHasher.Verify(password, hash);
         if (!ok)
-            lock (_gate)
-                _failures.Enqueue(DateTime.UtcNow);
+            Failed();
         return ok;
     }
+
+    private void Failed()
+    {
+        lock (_gate)
+            _failures.Enqueue(DateTime.UtcNow);
+    }
+
+    private void RequirePassword(string password)
+    {
+        if (!CheckPassword(password))
+            throw new ApiException(401, "invalid_password", "The password is wrong");
+    }
+
+    public bool TotpEnabled()
+    {
+        using var c = db.Open();
+        return c.ExecuteScalar<int>("SELECT COUNT(*) FROM account WHERE id = 1 AND totp_secret IS NOT NULL") > 0;
+    }
+
+    public TotpStatus TotpStatus()
+    {
+        using var c = db.Open();
+        var since = c.QuerySingleOrDefault<string?>("SELECT totp_enabled_at FROM account WHERE id = 1 AND totp_secret IS NOT NULL");
+        return new TotpStatus(since is not null, since, c.ExecuteScalar<int>("SELECT COUNT(*) FROM recovery_codes"));
+    }
+
+    /// <summary>Signing in: the password, and with two-step sign-in on also a current code from the
+    /// authenticator app or an unused recovery code. Which of the two was wrong is not told apart,
+    /// so a guessed password cannot be confirmed without the second step.</summary>
+    public SignInResult SignIn(string password, string? code)
+    {
+        if (!CheckPassword(password))
+            return SignInResult.Refused;
+        using var c = db.Open();
+        var secret = c.QuerySingleOrDefault<string?>("SELECT totp_secret FROM account WHERE id = 1");
+        if (secret is null)
+            return SignInResult.Ok;
+
+        var given = Tidy(code);
+        if (given.Length == 6 && given.All(char.IsAsciiDigit))
+        {
+            // The step has to be newer than the last one accepted: a code that was seen or sent once is spent.
+            if (Totp.Match(secret, given, DateTimeOffset.UtcNow) is { } step
+                && c.Execute("UPDATE account SET totp_last_step = @step WHERE id = 1 AND totp_last_step < @step", new { step }) > 0)
+                return SignInResult.Ok;
+        }
+        else if (given.Length == RecoveryCodeLength
+                 && c.Execute("DELETE FROM recovery_codes WHERE code_hash = @h", new { h = Sha(given) }) > 0)
+            return SignInResult.OkByRecoveryCode;
+
+        Failed();
+        return SignInResult.Refused;
+    }
+
+    /// <summary>First half of switching two-step sign-in on: a new secret for the authenticator app.
+    /// Nothing changes for signing in until a code made from it has been shown (EnableTotp).</summary>
+    public string BeginTotp(string password)
+    {
+        RequirePassword(password);
+        if (TotpEnabled())
+            throw new ApiException(409, "totp_on", "Two-step sign-in is already on");
+        var secret = Totp.NewSecret();
+        using var c = db.Open();
+        c.Execute("UPDATE account SET totp_pending = @secret WHERE id = 1", new { secret });
+        return secret;
+    }
+
+    /// <summary>Second half: a code proves the app has the secret. Returns the recovery codes, this
+    /// once. Every other browser was signed in with the password alone and is signed out.</summary>
+    public IReadOnlyList<string> EnableTotp(string? code, string? currentSession)
+    {
+        using var c = db.Open();
+        var pending = c.QuerySingleOrDefault<string?>("SELECT totp_pending FROM account WHERE id = 1 AND totp_secret IS NULL")
+            ?? throw new ApiException(409, "totp_not_started", "Start setting up two-step sign-in first");
+        if (Totp.Match(pending, Tidy(code), DateTimeOffset.UtcNow) is not { } step)
+            throw new ApiException(400, "invalid_code", "That code is not right");
+
+        using var tx = c.BeginTransaction();
+        c.Execute(
+            "UPDATE account SET totp_secret = totp_pending, totp_pending = NULL, totp_enabled_at = @now, totp_last_step = @step WHERE id = 1",
+            new { now = Db.Now(), step }, tx);
+        var codes = NewRecoveryCodes(c, tx);
+        c.Execute("DELETE FROM sessions WHERE token_hash <> @h", new { h = Sha(currentSession ?? "") }, tx);
+        tx.Commit();
+        return codes;
+    }
+
+    public void DisableTotp(string password)
+    {
+        RequirePassword(password);
+        using var c = db.Open();
+        c.Execute("UPDATE account SET totp_secret = NULL, totp_pending = NULL, totp_enabled_at = NULL, totp_last_step = 0 WHERE id = 1; DELETE FROM recovery_codes;");
+    }
+
+    /// <summary>A fresh set of recovery codes; the old ones stop working.</summary>
+    public IReadOnlyList<string> RenewRecoveryCodes(string password)
+    {
+        RequirePassword(password);
+        if (!TotpEnabled())
+            throw new ApiException(409, "totp_off", "Two-step sign-in is not on");
+        using var c = db.Open();
+        using var tx = c.BeginTransaction();
+        var codes = NewRecoveryCodes(c, tx);
+        tx.Commit();
+        return codes;
+    }
+
+    private static List<string> NewRecoveryCodes(System.Data.IDbConnection c, System.Data.IDbTransaction tx)
+    {
+        c.Execute("DELETE FROM recovery_codes", transaction: tx);
+        var codes = new List<string>();
+        for (var i = 0; i < RecoveryCodeCount; i++)
+        {
+            var code = RandomNumberGenerator.GetString(RecoveryAlphabet, RecoveryCodeLength);
+            c.Execute("INSERT INTO recovery_codes (code_hash) VALUES (@h)", new { h = Sha(code) }, tx);
+            codes.Add($"{code[..4]}-{code[4..8]}-{code[8..]}");
+        }
+        return codes;
+    }
+
+    /// <summary>A code as typed, without the spaces and dashes people and apps put in.</summary>
+    private static string Tidy(string? code) =>
+        new string((code ?? "").Where(char.IsAsciiLetterOrDigit).ToArray()).ToLowerInvariant();
 
     public void ChangePassword(string current, string next)
     {
@@ -133,7 +330,9 @@ public class AuthStore(Db db)
     {
         HttpOnly = true,
         SameSite = SameSiteMode.Strict,
-        Secure = request.IsHttps,
+        // Behind a tunnel or reverse proxy the app itself is spoken to over plain HTTP; the proxy
+        // says what the browser used. Believing it here can only ever make the cookie stricter.
+        Secure = request.IsHttps || string.Equals(request.Headers["X-Forwarded-Proto"], "https", StringComparison.OrdinalIgnoreCase),
         Path = "/",
         MaxAge = SessionLifetime,
     };

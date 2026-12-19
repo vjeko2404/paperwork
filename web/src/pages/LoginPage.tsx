@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/Button'
 import { Field, Input } from '@/components/ui/Input'
 import { Segmented } from '@/components/ui/Segmented'
+import { ApiError } from '@/api/client'
 import { errorMessage } from '@/lib/errors'
 import { setLanguage } from '@/locales/i18n'
 import { LANGUAGES } from '@/locales/languages'
@@ -16,9 +17,14 @@ export function LoginPage({ mode }: { mode: 'setup' | 'login' }) {
   const auth = useAuth()
   const [password, setPassword] = useState('')
   const [repeat, setRepeat] = useState('')
+  const [code, setCode] = useState('')
+  // The server asking for a code is the other way to learn that two-step sign-in is on: this
+  // page may have been open since before it was.
+  const [codeAsked, setCodeAsked] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const setup = mode === 'setup'
+  const withCode = !setup && (auth.state?.totpEnabled || codeAsked)
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
@@ -27,8 +33,9 @@ export function LoginPage({ mode }: { mode: 'setup' | 'login' }) {
     setError(null)
     setBusy(true)
     try {
-      await (setup ? auth.setup(password) : auth.login(password))
+      await (setup ? auth.setup(password) : auth.login(password, withCode ? code : undefined))
     } catch (err) {
+      if (err instanceof ApiError && err.code === 'invalid_login') setCodeAsked(true)
       setError(errorMessage(err))
       setBusy(false)
     }
@@ -63,6 +70,22 @@ export function LoginPage({ mode }: { mode: 'setup' | 'login' }) {
                 required
                 value={repeat}
                 onChange={(e) => setRepeat(e.target.value)}
+              />
+            </Field>
+          )}
+          {withCode && (
+            <Field label={t('auth:login.code')} hint={t('auth:login.codeHint')}>
+              {/* Text, not a number pad: a recovery code has letters in it. */}
+              <Input
+                name="code"
+                autoComplete="one-time-code"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                required
+                className="font-mono tracking-wider"
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
               />
             </Field>
           )}
