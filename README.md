@@ -179,6 +179,7 @@ Errors are `{ "error": code, "message": text }`.
 | `GET /api/documents/{id}/file` · `/pages/{n}/image` · `/pages/{n}/thumb` | The PDF and the page images |
 | `/api/categories`, `/api/correspondents` | The categories and senders, each with `count` (all its documents) and `filed` (those in the archive) |
 | `GET /api/facets` | Counts for the navigation, and the kinds and years in use |
+| `GET /api/documents/facets` | The filter choices for a list (years, kinds, categories, senders), each with the number of documents it leads to. Takes the same filters as `GET /api/documents` |
 | `GET` · `PATCH /api/settings`, `GET /api/models` | Models, household profile, language; models on offer |
 | `/api/tokens` | Phone tokens (`scope: "ingest"`, the default) and assistant tokens (`scope: "read"`) |
 | `GET /api/status`, `GET /api/status/balance` | Costs (`tz` = minutes east of UTC, for month boundaries), storage and counts; OpenRouter credit left |

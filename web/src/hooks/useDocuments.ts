@@ -1,6 +1,6 @@
-import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { documentsApi } from '@/api/endpoints'
-import type { DocState, DocumentDetail, DocumentPatch, DocumentQuery, DocumentSummary } from '@/api/types'
+import type { DocState, DocumentDetail, DocumentFilter, DocumentPatch, DocumentQuery, DocumentSummary } from '@/api/types'
 
 const POLL_MS = 2000
 
@@ -23,6 +23,32 @@ export function useDocumentList(query: DocumentQuery, enabled = true) {
     enabled,
     placeholderData: (prev) => prev,
     refetchInterval: (q) => (q.state.data?.items.some(isBusy) ? POLL_MS : false),
+  })
+}
+
+const PAGE_SIZE = 100
+
+/** A list that grows as it is scrolled: the first hundred, then the next when asked for. */
+export function useDocumentPages(query: Omit<DocumentQuery, 'limit' | 'offset'>) {
+  return useInfiniteQuery({
+    queryKey: ['documents', 'pages', query],
+    queryFn: ({ pageParam }) => documentsApi.list({ ...query, limit: PAGE_SIZE, offset: pageParam }),
+    initialPageParam: 0,
+    getNextPageParam: (last, all) => {
+      const loaded = all.reduce((n, page) => n + page.items.length, 0)
+      return last.items.length > 0 && loaded < last.total ? loaded : undefined
+    },
+    placeholderData: keepPreviousData,
+    refetchInterval: (q) => (q.state.data?.pages.some((page) => page.items.some(isBusy)) ? POLL_MS : false),
+  })
+}
+
+/** The filter choices for a list, counted for exactly that list. */
+export function useListFacets(filter: DocumentFilter) {
+  return useQuery({
+    queryKey: ['documents', 'facets', filter],
+    queryFn: () => documentsApi.facets(filter),
+    placeholderData: keepPreviousData,
   })
 }
 

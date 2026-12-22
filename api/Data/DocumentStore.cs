@@ -28,6 +28,15 @@ public record KindFacet(string Kind, int Count, int Filed);
 public record YearFacet(int Year, int Count, int Filed);
 public record Facets(int Inbox, int Filed, int Processing, int Failed, IReadOnlyList<KindFacet> Kinds, IReadOnlyList<YearFacet> Years);
 
+public record YearCount(int Year, int Count);
+public record KindCount(string Kind, int Count);
+public record CategoryCount(long Id, string Name, string? Color, int Count);
+public record CorrespondentCount(long Id, string Name, int Count);
+/// <summary>The choices that narrow a list of documents, each with the number of documents it leads to.</summary>
+public record ListFacets(
+    IReadOnlyList<YearCount> Years, IReadOnlyList<KindCount> Kinds,
+    IReadOnlyList<CategoryCount> Categories, IReadOnlyList<CorrespondentCount> Correspondents);
+
 /// <summary>What the reading step learned about a document, ready to be stored.</summary>
 public record ReadingResult(
     string Mode, string Model, double? CostUsd, IReadOnlyList<string> Pages,
@@ -135,6 +144,52 @@ public class DocumentStore(Db db)
                 GROUP BY 1, 2, 3 ORDER BY 1, 2, 3
                 """, p))
             .Select(r => new AmountSum(r.Group, r.Currency, r.Direction, r.Documents, r.Total)).ToList();
+    }
+
+    /// <summary>What a list can be narrowed by. Every group is counted with all the other filters of
+    /// the query applied and its own left out, so a number says how many documents that choice
+    /// shows. A choice that is already made stays in its group even when it now matches nothing.</summary>
+    public async Task<ListFacets> ListFacets(DocumentQuery q)
+    {
+        using var c = db.Open();
+        // The part of a counting query after its SELECT list: source, join, the other filters, one more condition.
+        (string Sql, DynamicParameters P) From(DocumentQuery others, string join, string condition)
+        {
+            var (w, p, search) = Filter(others);
+            return ($" FROM {Source(search)} {join}{(w.Length > 0 ? w + " AND " : " WHERE ")}{condition}", p);
+        }
+
+        var (ySql, yP) = From(q with { Year = null }, "", "d.document_date IS NOT NULL");
+        var years = (await c.QueryAsync<(int Year, int Count)>(
+            $"SELECT CAST(substr(d.document_date, 1, 4) AS INTEGER), COUNT(*){ySql} GROUP BY 1", yP)).ToList();
+        if (q.Year is { } year && years.All(y => y.Year != year))
+            years.Add((year, 0));
+
+        var (kSql, kP) = From(q with { Kind = null }, "", "d.kind IS NOT NULL");
+        var kinds = (await c.QueryAsync<(string Kind, int Count)>($"SELECT d.kind, COUNT(*){kSql} GROUP BY 1", kP)).ToList();
+        if (!string.IsNullOrWhiteSpace(q.Kind) && kinds.All(k => k.Kind != q.Kind))
+            kinds.Add((q.Kind, 0));
+
+        var (catSql, catP) = From(q with { CategoryId = null }, "JOIN categories k ON k.id = d.category_id", "1");
+        var categories = (await c.QueryAsync<(long Id, string Name, string? Color, int Count)>(
+            $"SELECT k.id, k.name, k.color, COUNT(*){catSql} GROUP BY k.id", catP)).ToList();
+        if (q.CategoryId is { } cat && categories.All(k => k.Id != cat))
+            categories.AddRange(await c.QueryAsync<(long, string, string?, int)>("SELECT id, name, color, 0 FROM categories WHERE id = @cat", new { cat }));
+
+        var (corSql, corP) = From(q with { CorrespondentId = null }, "JOIN correspondents c ON c.id = d.correspondent_id", "1");
+        var correspondents = (await c.QueryAsync<(long Id, string Name, int Count)>(
+            $"SELECT c.id, c.name, COUNT(*){corSql} GROUP BY c.id", corP)).ToList();
+        if (q.CorrespondentId is { } cor && correspondents.All(x => x.Id != cor))
+            correspondents.AddRange(await c.QueryAsync<(long, string, int)>("SELECT id, name, 0 FROM correspondents WHERE id = @cor", new { cor }));
+
+        // Years newest first; everything else by how much is in it, then by name.
+        return new ListFacets(
+            years.OrderByDescending(y => y.Year).Select(y => new YearCount(y.Year, y.Count)).ToList(),
+            kinds.OrderByDescending(k => k.Count).ThenBy(k => k.Kind, StringComparer.Ordinal).Select(k => new KindCount(k.Kind, k.Count)).ToList(),
+            categories.OrderByDescending(k => k.Count).ThenBy(k => k.Name, StringComparer.OrdinalIgnoreCase)
+                .Select(k => new CategoryCount(k.Id, k.Name, k.Color, k.Count)).ToList(),
+            correspondents.OrderByDescending(x => x.Count).ThenBy(x => x.Name, StringComparer.OrdinalIgnoreCase)
+                .Select(x => new CorrespondentCount(x.Id, x.Name, x.Count)).ToList());
     }
 
     private static string Source(bool search) =>

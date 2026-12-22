@@ -8,8 +8,8 @@ export default defineConfig({
   resolve: {
     alias: { '@': path.resolve(import.meta.dirname, './src') },
   },
-  // One user on their own server: a single ~160 kB gzipped entry chunk is fine.
-  build: { chunkSizeWarningLimit: 600 },
+  // One user on their own server: a single entry chunk of about 190 kB gzipped is fine.
+  build: { chunkSizeWarningLimit: 650 },
   server: {
     port: 5173,
     // In production the API serves the built app itself; in dev, forward /api to it.

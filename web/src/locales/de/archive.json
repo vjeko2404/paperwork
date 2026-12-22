@@ -10,22 +10,21 @@
   "resultsFor_few": "{{count}} Treffer für „{{q}}“",
   "resultsFor_other": "{{count}} Treffer für „{{q}}“",
   "stillInInbox": "Im Eingang",
-  "columns": {
-    "date": "Datum",
-    "document": "Dokument",
-    "kind": "Art",
-    "category": "Kategorie",
-    "amount": "Betrag"
-  },
   "filters": {
     "category": "Kategorie",
     "correspondent": "Absender",
     "kind": "Art",
     "year": "Jahr",
-    "allCategories": "Alle Kategorien",
-    "allCorrespondents": "Alle Absender",
-    "allKinds": "Alle Arten",
-    "allYears": "Alle Jahre",
+    "button": "Filter",
+    "remove": "Filter {{name}} entfernen",
+    "allSenders_one": "Alle {{count}} Absender anzeigen",
+    "allSenders_few": "Alle {{count}} Absender anzeigen",
+    "allSenders_other": "Alle {{count}} Absender anzeigen",
+    "fewerSenders": "Weniger anzeigen",
+    "findSender": "Absender suchen",
+    "show_one": "{{count}} Dokument anzeigen",
+    "show_few": "{{count}} Dokumente anzeigen",
+    "show_other": "{{count}} Dokumente anzeigen",
     "clear": "Filter zurücksetzen"
   },
   "sort": {
@@ -36,11 +35,30 @@
     "oldest": "Zuerst hinzugefügt",
     "title": "Titel, A bis Z"
   },
-  "paging": {
-    "label": "Seiten",
-    "previous": "Zurück",
-    "next": "Weiter",
-    "status": "Seite {{page}} von {{pages}}"
+  "list": {
+    "label": "Dokumente",
+    "noDate": "Ohne Datum",
+    "more": "Mehr laden",
+    "keys": "↑ ↓ oder J K: bewegen · Enter: öffnen · /: suchen"
+  },
+  "pane": {
+    "label": "Ausgewähltes Dokument",
+    "previous": "Vorheriges Dokument",
+    "next": "Nächstes Dokument",
+    "position": "{{n}} von {{total}}",
+    "open": "Öffnen",
+    "openHint": "Das Dokument auf seiner eigenen Seite öffnen, um es zu korrigieren, zu verschieben oder zu löschen (Enter)",
+    "pages_one": "{{count}} Seite",
+    "pages_few": "{{count}} Seiten",
+    "pages_other": "{{count}} Seiten"
+  },
+  "scan": {
+    "toolbar": "Ansicht des Scans",
+    "zoomIn": "Vergrößern",
+    "zoomOut": "Verkleinern",
+    "fit": "An die Breite anpassen",
+    "full": "Vollbild",
+    "leaveFull": "Vollbild verlassen (Esc)"
   },
   "empty": {
     "title": "Das Archiv ist leer",
