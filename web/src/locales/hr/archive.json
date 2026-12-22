@@ -10,22 +10,21 @@
   "resultsFor_few": "{{count}} rezultata za „{{q}}“",
   "resultsFor_other": "{{count}} rezultata za „{{q}}“",
   "stillInInbox": "U pristiglom",
-  "columns": {
-    "date": "Datum",
-    "document": "Dokument",
-    "kind": "Vrsta",
-    "category": "Kategorija",
-    "amount": "Iznos"
-  },
   "filters": {
     "category": "Kategorija",
     "correspondent": "Pošiljatelj",
     "kind": "Vrsta",
     "year": "Godina",
-    "allCategories": "Sve kategorije",
-    "allCorrespondents": "Svi pošiljatelji",
-    "allKinds": "Sve vrste",
-    "allYears": "Sve godine",
+    "button": "Filtri",
+    "remove": "Ukloni filtar {{name}}",
+    "allSenders_one": "Prikaži {{count}} pošiljatelja",
+    "allSenders_few": "Prikaži sva {{count}} pošiljatelja",
+    "allSenders_other": "Prikaži svih {{count}} pošiljatelja",
+    "fewerSenders": "Prikaži manje",
+    "findSender": "Pronađi pošiljatelja",
+    "show_one": "Prikaži {{count}} dokument",
+    "show_few": "Prikaži {{count}} dokumenta",
+    "show_other": "Prikaži {{count}} dokumenata",
     "clear": "Poništi filtre"
   },
   "sort": {
@@ -36,11 +35,30 @@
     "oldest": "Prvo dodano",
     "title": "Naslov, A do Ž"
   },
-  "paging": {
-    "label": "Stranice",
-    "previous": "Prethodna",
-    "next": "Sljedeća",
-    "status": "Stranica {{page}} od {{pages}}"
+  "list": {
+    "label": "Dokumenti",
+    "noDate": "Bez datuma",
+    "more": "Učitaj još",
+    "keys": "↑ ↓ ili J K: kretanje · Enter: otvori · /: traži"
+  },
+  "pane": {
+    "label": "Odabrani dokument",
+    "previous": "Prethodni dokument",
+    "next": "Sljedeći dokument",
+    "position": "{{n}} od {{total}}",
+    "open": "Otvori",
+    "openHint": "Otvori dokument na njegovoj stranici za ispravak, premještanje ili brisanje (Enter)",
+    "pages_one": "{{count}} stranica",
+    "pages_few": "{{count}} stranice",
+    "pages_other": "{{count}} stranica"
+  },
+  "scan": {
+    "toolbar": "Prikaz skena",
+    "zoomIn": "Povećaj",
+    "zoomOut": "Smanji",
+    "fit": "Prilagodi širini",
+    "full": "Cijeli zaslon",
+    "leaveFull": "Izađi iz cijelog zaslona (Esc)"
   },
   "empty": {
     "title": "Arhiva je prazna",

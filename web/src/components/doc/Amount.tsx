@@ -4,6 +4,30 @@ import type { DocumentSummary } from '@/api/types'
 import { cn } from '@/lib/cn'
 import { formatAmount } from '@/lib/format'
 
+/**
+ * The amount on one line, for a row in a list: the arrow carries the direction (and says it to
+ * a screen reader), the number stays in ink.
+ */
+export function AmountInline({ doc, className }: Pick<AmountProps, 'doc' | 'className'>) {
+  const { t } = useTranslation()
+  if (doc.amount === null) return null
+  const dir = doc.amountDirection
+  const Icon = dir === 'owe' ? ArrowUpRight : dir === 'receive' ? ArrowDownLeft : null
+  return (
+    <span className={cn('tabular inline-flex items-center gap-1 whitespace-nowrap font-semibold', className)}>
+      {Icon && (
+        <Icon
+          role="img"
+          aria-label={t(`common:direction.${dir}`)}
+          className={cn('size-3.5', dir === 'owe' ? 'text-owe' : 'text-receive')}
+          strokeWidth={2.5}
+        />
+      )}
+      {formatAmount(doc.amount, doc.currency)}
+    </span>
+  )
+}
+
 interface AmountProps {
   doc: Pick<DocumentSummary, 'amount' | 'currency' | 'amountDirection'>
   /** Right-align the two lines (for a column at the end of a row). */

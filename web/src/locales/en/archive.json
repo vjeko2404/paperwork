@@ -10,22 +10,21 @@
   "resultsFor_few": "{{count}} results for “{{q}}”",
   "resultsFor_other": "{{count}} results for “{{q}}”",
   "stillInInbox": "In the inbox",
-  "columns": {
-    "date": "Date",
-    "document": "Document",
-    "kind": "Kind",
-    "category": "Category",
-    "amount": "Amount"
-  },
   "filters": {
     "category": "Category",
     "correspondent": "Sender",
     "kind": "Kind",
     "year": "Year",
-    "allCategories": "All categories",
-    "allCorrespondents": "All senders",
-    "allKinds": "All kinds",
-    "allYears": "All years",
+    "button": "Filters",
+    "remove": "Remove the filter {{name}}",
+    "allSenders_one": "Show all {{count}} senders",
+    "allSenders_few": "Show all {{count}} senders",
+    "allSenders_other": "Show all {{count}} senders",
+    "fewerSenders": "Show fewer",
+    "findSender": "Find a sender",
+    "show_one": "Show {{count}} document",
+    "show_few": "Show {{count}} documents",
+    "show_other": "Show {{count}} documents",
     "clear": "Clear filters"
   },
   "sort": {
@@ -36,11 +35,30 @@
     "oldest": "Added longest ago",
     "title": "Title, A to Z"
   },
-  "paging": {
-    "label": "Pages",
-    "previous": "Previous",
-    "next": "Next",
-    "status": "Page {{page}} of {{pages}}"
+  "list": {
+    "label": "Documents",
+    "noDate": "No date",
+    "more": "Load more",
+    "keys": "↑ ↓ or J K to move · Enter to open · / to search"
+  },
+  "pane": {
+    "label": "Selected document",
+    "previous": "Previous document",
+    "next": "Next document",
+    "position": "{{n}} of {{total}}",
+    "open": "Open",
+    "openHint": "Open the document on its own page, to correct, move or delete it (Enter)",
+    "pages_one": "{{count}} page",
+    "pages_few": "{{count}} pages",
+    "pages_other": "{{count}} pages"
+  },
+  "scan": {
+    "toolbar": "Scan view",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fit": "Fit to the width",
+    "full": "Full screen",
+    "leaveFull": "Leave full screen (Esc)"
   },
   "empty": {
     "title": "The archive is empty",

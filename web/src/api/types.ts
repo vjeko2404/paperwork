@@ -113,6 +113,20 @@ export interface DocumentList {
   total: number
 }
 
+/** What narrows a list: the query without its order and paging. */
+export type DocumentFilter = Omit<DocumentQuery, 'sort' | 'limit' | 'offset'>
+
+/**
+ * The choices beside a list, each with the number of documents it leads to. Every group is
+ * counted with the other filters applied and its own left out.
+ */
+export interface ListFacets {
+  years: { year: number; count: number }[]
+  kinds: { kind: Kind; count: number }[]
+  categories: { id: number; name: string; color: string | null; count: number }[]
+  correspondents: { id: number; name: string; count: number }[]
+}
+
 export interface IngestResult {
   documents: { id: number; duplicate: boolean }[]
 }

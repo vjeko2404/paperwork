@@ -1,94 +1,172 @@
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { X } from 'lucide-react'
-import { KINDS, type DocSort, type Kind } from '@/api/types'
-import { Button } from '@/components/ui/Button'
-import { Select } from '@/components/ui/Input'
-import { useCategories, useCorrespondents, useFacets } from '@/hooks/useCatalog'
+import type { ListFacets } from '@/api/types'
+import { Input } from '@/components/ui/Input'
+import { cn } from '@/lib/cn'
 
 export interface ArchiveFilterValues {
   category: string
   correspondent: string
   kind: string
   year: string
-  sort: string
 }
+
+export const FILTER_KEYS = ['year', 'kind', 'category', 'correspondent'] as const
+export type FilterKey = (typeof FILTER_KEYS)[number]
+
+/** The name of a chosen filter, as the lists below show it; null while the counts are loading. */
+export function filterLabel(key: FilterKey, value: string, facets: ListFacets | undefined, kindName: (kind: string) => string) {
+  if (key === 'year') return value
+  if (key === 'kind') return kindName(value)
+  const list = key === 'category' ? facets?.categories : facets?.correspondents
+  return list?.find((x) => String(x.id) === value)?.name ?? null
+}
+
+type Layout = 'list' | 'chips'
+
+interface OptionProps {
+  layout: Layout
+  selected: boolean
+  count: number
+  onClick: () => void
+  children: ReactNode
+}
+
+function Option({ layout, selected, count, onClick, children }: OptionProps) {
+  return (
+    <button
+      type="button"
+      aria-pressed={selected}
+      onClick={onClick}
+      className={cn(
+        'items-center gap-2 text-left transition-colors',
+        layout === 'list'
+          ? 'flex min-h-9 w-full rounded-lg px-2.5 text-sm'
+          : 'inline-flex min-h-11 max-w-full rounded-full border px-3.5 text-[0.95rem]',
+        selected
+          ? cn('bg-accent-soft font-semibold', layout === 'chips' && 'border-accent')
+          : layout === 'list'
+            ? 'hover:bg-sunken'
+            : 'border-line-strong bg-surface hover:bg-sunken',
+      )}
+    >
+      {children}
+      <span className={cn('tabular text-xs font-normal text-ink-soft', layout === 'list' && 'ml-auto pl-1')}>{count}</span>
+    </button>
+  )
+}
+
+function Group({ title, layout, children }: { title: string; layout: Layout; children: ReactNode }) {
+  return (
+    <section>
+      <h3 className={cn('mb-1.5 text-xs font-semibold uppercase tracking-wide text-ink-soft', layout === 'list' && 'px-2.5')}>{title}</h3>
+      <div className={layout === 'list' ? 'flex flex-col gap-0.5' : 'flex flex-wrap gap-2'}>{children}</div>
+    </section>
+  )
+}
+
+// A long tail of senders stays folded behind its most frequent few; a very long one can be typed into.
+const SENDERS_SHOWN = 6
+const FIND_FROM = 12
 
 interface ArchiveFiltersProps {
+  facets: ListFacets | undefined
   values: ArchiveFilterValues
-  searching: boolean
   onChange: (change: Partial<ArchiveFilterValues>) => void
-  onClear: () => void
+  /** A column of rows beside the list, or wrapping chips in the sheet a phone shows. */
+  layout: Layout
+  className?: string
 }
-
-const SORTS: DocSort[] = ['date', 'newest', 'oldest', 'title']
 
 /**
  * Narrowing the archive. Every choice lives in the URL, so a filtered view can be bookmarked.
- * Only choices that lead somewhere are offered: the archive lists filed documents, a search looks
- * through all of them, so a sender whose last document was deleted drops out of the list.
+ * The numbers come from the server for exactly the list on screen, so only choices that lead
+ * somewhere are offered, and each says how many documents it leaves.
  */
-export function ArchiveFilters({ values, searching, onChange, onClear }: ArchiveFiltersProps) {
+export function ArchiveFilters({ facets, values, onChange, layout, className }: ArchiveFiltersProps) {
   const { t } = useTranslation()
-  const { data: categories = [] } = useCategories()
-  const { data: correspondents = [] } = useCorrespondents()
-  const { data: facets } = useFacets()
+  const [allSenders, setAllSenders] = useState(false)
+  const [find, setFind] = useState('')
+  if (!facets) return null
 
-  const inUse = (x: { count: number; filed: number }) => (searching ? x.count : x.filed) > 0
-  // A choice already made (a bookmark, say) stays in its list even when nothing matches it now.
-  const categoryOptions = categories.filter((c) => inUse(c) || String(c.id) === values.category)
-  const correspondentOptions = correspondents.filter((c) => inUse(c) || String(c.id) === values.correspondent)
-  const kinds: Kind[] = KINDS.filter((kind) => kind === values.kind || facets?.kinds.some((k) => k.kind === kind && inUse(k)))
-  const years = (facets?.years ?? []).filter(inUse).map((y) => y.year)
-  const active = Boolean(values.category || values.correspondent || values.kind || values.year)
+  // Choosing what is already chosen takes the filter away again.
+  const toggle = (key: FilterKey, value: string) => onChange({ [key]: values[key] === value ? '' : value })
+
+  const senders = facets.correspondents
+  const needle = find.trim().toLowerCase()
+  const shownSenders = allSenders
+    ? senders.filter((c) => !needle || c.name.toLowerCase().includes(needle) || String(c.id) === values.correspondent)
+    : senders.filter((c, i) => i < SENDERS_SHOWN || String(c.id) === values.correspondent)
+  const name = 'min-w-0 truncate'
 
   return (
-    <div className="grid grid-cols-2 gap-2 md:flex md:flex-wrap md:items-center">
-      <Select aria-label={t('archive:filters.category')} value={values.category} onChange={(e) => onChange({ category: e.target.value })} className="md:w-44">
-        <option value="">{t('archive:filters.allCategories')}</option>
-        {categoryOptions.map((c) => (
-          <option key={c.id} value={c.id}>
-            {c.name}
-          </option>
-        ))}
-      </Select>
-      <Select aria-label={t('archive:filters.correspondent')} value={values.correspondent} onChange={(e) => onChange({ correspondent: e.target.value })} className="md:w-44">
-        <option value="">{t('archive:filters.allCorrespondents')}</option>
-        {correspondentOptions.map((c) => (
-          <option key={c.id} value={c.id}>
-            {c.name}
-          </option>
-        ))}
-      </Select>
-      <Select aria-label={t('archive:filters.kind')} value={values.kind} onChange={(e) => onChange({ kind: e.target.value })} className="md:w-40">
-        <option value="">{t('archive:filters.allKinds')}</option>
-        {kinds.map((kind) => (
-          <option key={kind} value={kind}>
-            {t(`common:kinds.${kind}`)}
-          </option>
-        ))}
-      </Select>
-      <Select aria-label={t('archive:filters.year')} value={values.year} onChange={(e) => onChange({ year: e.target.value })} className="md:w-32">
-        <option value="">{t('archive:filters.allYears')}</option>
-        {years.map((year) => (
-          <option key={year} value={year}>
-            {year}
-          </option>
-        ))}
-        {values.year && !years.includes(Number(values.year)) && <option value={values.year}>{values.year}</option>}
-      </Select>
-      <Select aria-label={t('archive:sort.label')} value={values.sort} onChange={(e) => onChange({ sort: e.target.value })} className="col-span-2 md:ml-auto md:w-52">
-        {searching && <option value="">{t('archive:sort.relevance')}</option>}
-        {SORTS.map((sort) => (
-          <option key={sort} value={sort}>
-            {t(`archive:sort.${sort}`)}
-          </option>
-        ))}
-      </Select>
-      {active && (
-        <Button variant="quiet" size="sm" onClick={onClear} className="col-span-2 justify-self-start">
-          <X aria-hidden className="size-4" />
-          {t('archive:filters.clear')}
-        </Button>
+    <div className={cn('flex flex-col gap-5', className)}>
+      {facets.years.length > 0 && (
+        <Group title={t('archive:filters.year')} layout={layout}>
+          {facets.years.map((y) => (
+            <Option key={y.year} layout={layout} selected={String(y.year) === values.year} count={y.count} onClick={() => toggle('year', String(y.year))}>
+              <span className="tabular">{y.year}</span>
+            </Option>
+          ))}
+        </Group>
+      )}
+      {facets.kinds.length > 0 && (
+        <Group title={t('archive:filters.kind')} layout={layout}>
+          {facets.kinds.map((k) => (
+            <Option key={k.kind} layout={layout} selected={k.kind === values.kind} count={k.count} onClick={() => toggle('kind', k.kind)}>
+              <span className={name}>{t(`common:kinds.${k.kind}`)}</span>
+            </Option>
+          ))}
+        </Group>
+      )}
+      {facets.categories.length > 0 && (
+        <Group title={t('archive:filters.category')} layout={layout}>
+          {facets.categories.map((c) => (
+            <Option key={c.id} layout={layout} selected={String(c.id) === values.category} count={c.count} onClick={() => toggle('category', String(c.id))}>
+              <span
+                aria-hidden
+                className="size-2.5 shrink-0 rounded-full border border-line-strong"
+                style={c.color ? { background: c.color, borderColor: c.color } : undefined}
+              />
+              <span className={name}>{c.name}</span>
+            </Option>
+          ))}
+        </Group>
+      )}
+      {senders.length > 0 && (
+        <Group title={t('archive:filters.correspondent')} layout={layout}>
+          {allSenders && senders.length >= FIND_FROM && (
+            <Input
+              type="search"
+              value={find}
+              onChange={(e) => setFind(e.target.value)}
+              placeholder={t('archive:filters.findSender')}
+              aria-label={t('archive:filters.findSender')}
+              className={cn('mb-1 lg:h-9', layout === 'chips' && 'w-full')}
+            />
+          )}
+          {shownSenders.map((c) => (
+            <Option key={c.id} layout={layout} selected={String(c.id) === values.correspondent} count={c.count} onClick={() => toggle('correspondent', String(c.id))}>
+              <span className={name}>{c.name}</span>
+            </Option>
+          ))}
+          {senders.length > SENDERS_SHOWN && (
+            <button
+              type="button"
+              aria-expanded={allSenders}
+              onClick={() => {
+                setAllSenders(!allSenders)
+                setFind('')
+              }}
+              className={cn(
+                'rounded-lg text-left text-sm font-semibold text-accent hover:bg-sunken',
+                layout === 'list' ? 'min-h-9 px-2.5' : 'min-h-11 px-2',
+              )}
+            >
+              {allSenders ? t('archive:filters.fewerSenders') : t('archive:filters.allSenders', { count: senders.length })}
+            </button>
+          )}
+        </Group>
       )}
     </div>
   )

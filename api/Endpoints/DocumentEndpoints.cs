@@ -39,6 +39,11 @@ public static class DocumentEndpoints
             return new { items = items.Select(d => d.ToSummary()), total };
         });
 
+        // The filters beside such a list, counted for the same query. Sort and paging do not matter to it.
+        g.MapGet("/facets", (
+            string? state, string? q, long? categoryId, long? correspondentId, string? kind, int? year, DocumentStore docs) =>
+            docs.ListFacets(new DocumentQuery(state, q, categoryId, correspondentId, kind, year, null, 1, 0)));
+
         g.MapGet("/{id:long}", async (long id, DocumentStore docs, UsageStore usage) => await Detail(docs, usage, id));
 
         g.MapPatch("/{id:long}", async (long id, JsonElement body, DocumentStore docs, CatalogStore catalog, UsageStore usage) =>

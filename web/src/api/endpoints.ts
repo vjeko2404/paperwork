@@ -9,11 +9,13 @@ import type {
   CreatedToken,
   DocState,
   DocumentDetail,
+  DocumentFilter,
   DocumentList,
   DocumentPatch,
   DocumentQuery,
   Facets,
   IngestResult,
+  ListFacets,
   LogPage,
   ModelInfo,
   Settings,
@@ -39,6 +41,7 @@ export const authApi = {
 
 export const documentsApi = {
   list: (q: DocumentQuery) => api.get<DocumentList>(`/documents${queryString({ ...q })}`),
+  facets: (q: DocumentFilter) => api.get<ListFacets>(`/documents/facets${queryString({ ...q })}`),
   get: (id: number) => api.get<DocumentDetail>(`/documents/${id}`),
   patch: (id: number, patch: DocumentPatch) => api.patch<DocumentDetail>(`/documents/${id}`, patch),
   setState: (ids: number[], state: DocState) => api.post('/documents/state', { ids, state }),

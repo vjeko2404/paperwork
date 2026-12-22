@@ -10,7 +10,7 @@ export function useCorrespondents() {
   return useQuery({ queryKey: ['correspondents'], queryFn: catalogApi.correspondents, staleTime: 30_000 })
 }
 
-/** Counts for the navigation and the archive filters. Polls while documents are being read. */
+/** Counts for the navigation. Polls while documents are being read. */
 export function useFacets() {
   return useQuery({
     queryKey: ['facets'],
