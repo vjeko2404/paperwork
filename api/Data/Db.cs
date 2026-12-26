@@ -36,6 +36,7 @@ public class Db
         AddColumn(c, "account", "totp_pending", "TEXT");
         AddColumn(c, "account", "totp_enabled_at", "TEXT");
         AddColumn(c, "account", "totp_last_step", "INTEGER NOT NULL DEFAULT 0");
+        AddColumn(c, "documents", "page_turns", "TEXT");
         // Archives older than the usage table only know one sum per document; carry those over once.
         if (!hadUsage)
             c.Execute(
@@ -115,6 +116,9 @@ public class Db
             error            TEXT,
             state            TEXT NOT NULL DEFAULT 'inbox', -- inbox | filed
             page_count       INTEGER NOT NULL DEFAULT 0,
+            -- Pages the owner turned, as JSON: page number to degrees clockwise (90, 180, 270), upright
+            -- pages left out. Kept here and not in pages, whose rows every reading replaces.
+            page_turns       TEXT,
             read_with        TEXT NOT NULL DEFAULT 'reading', -- which model setting the next run uses: reading | reread
             read_mode        TEXT,                       -- text (trusted text layer) | vision (page images)
             read_model       TEXT,

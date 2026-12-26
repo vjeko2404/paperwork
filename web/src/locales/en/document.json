@@ -16,6 +16,10 @@
     "showText": "Show the text of this page",
     "showScan": "Show this page in the scan"
   },
+  "turn": {
+    "left": "Rotate page {{n}} left",
+    "right": "Rotate page {{n}} right"
+  },
   "text": {
     "heading": "Text",
     "hint": "Read from the scan. This is the text that search looks through.",

@@ -16,6 +16,10 @@
     "showText": "Text dieser Seite anzeigen",
     "showScan": "Diese Seite im Scan anzeigen"
   },
+  "turn": {
+    "left": "Seite {{n}} nach links drehen",
+    "right": "Seite {{n}} nach rechts drehen"
+  },
   "text": {
     "heading": "Text",
     "hint": "Aus dem Scan gelesen. Diesen Text durchsucht die Suche.",

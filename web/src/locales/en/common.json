@@ -111,6 +111,7 @@
     "duplicate_name": "That name is already in use.",
     "unsupported_file": "Only PDFs and photos can be added.",
     "too_large": "That file is too large to upload.",
+    "being_read": "The document is being read. Its pages can be rotated once that is done.",
     "no_api_key": "No API key is set on the server, so documents cannot be read yet.",
     "bad_request": "That request was not valid.",
     "network": "The server cannot be reached. Check your connection.",

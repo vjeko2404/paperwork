@@ -16,6 +16,10 @@
     "showText": "Prikaži tekst ove stranice",
     "showScan": "Prikaži ovu stranicu u skenu"
   },
+  "turn": {
+    "left": "Okreni stranicu {{n}} ulijevo",
+    "right": "Okreni stranicu {{n}} udesno"
+  },
   "text": {
     "heading": "Tekst",
     "hint": "Pročitano sa skena. Ovo je tekst koji pretraga pretražuje.",

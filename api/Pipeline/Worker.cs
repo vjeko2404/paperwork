@@ -8,7 +8,7 @@ namespace Paperwork.Pipeline;
 /// others: it is marked failed with a reason and can be retried from the app.</summary>
 public class Worker(
     ReadQueue queue, AppOptions opt, DocumentStore docs, CatalogStore catalog, SettingsStore settings,
-    Reader reader, OpenRouter llm, UsageStore usage, ActivityLog activity, ILogger<Worker> log) : BackgroundService
+    PageImages images, Reader reader, OpenRouter llm, UsageStore usage, ActivityLog activity, ILogger<Worker> log) : BackgroundService
 {
     private const int Parallel = 3;
 
@@ -64,8 +64,9 @@ public class Worker(
         var pageCount = await Tools.PageCount(pdf, ct);
         if (pageCount == 0)
             throw new ToolException("The PDF has no pages");
-        if (!File.Exists(opt.PagePath(id, pageCount)) || !File.Exists(opt.ThumbPath(id, pageCount)))
-            await Tools.RenderPages(pdf, dir, ct);
+        // Fixed for the whole run: no page can be turned while the document is queued or being read.
+        var turns = DocMapping.ParseTurns(doc.PageTurns);
+        await images.Ensure(id, pageCount, turns, ct);
         await docs.SetPageCount(id, pageCount);
 
         if (!llm.Configured)
@@ -89,7 +90,7 @@ public class Worker(
         var job = new ReadJob(id, reread ? "reread" : "reading");
         var reading = fromText
             ? await reader.FromText(job, model, texts, context, ct)
-            : await reader.FromImages(job, model, Enumerable.Range(1, pageCount).Select(n => opt.PagePath(id, n)).ToList(), context, ct);
+            : await reader.FromImages(job, model, Enumerable.Range(1, pageCount).Select(n => opt.PagePath(id, n, turns.GetValueOrDefault(n))).ToList(), context, ct);
 
         var d = reading.Described;
         long? correspondentId = null;

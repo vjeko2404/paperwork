@@ -13,6 +13,7 @@ public class DocRow
     public string? Error { get; set; }
     public string State { get; set; } = "inbox";
     public int PageCount { get; set; }
+    public string? PageTurns { get; set; }
     public string ReadWith { get; set; } = "reading";
     public string? ReadMode { get; set; }
     public string? ReadModel { get; set; }
@@ -53,13 +54,13 @@ public record DocumentSummary(
     long Id, string? Title, string OriginalName, string Status, string? Error, string State, string? Kind,
     NamedRef? Correspondent, CategoryRef? Category, string? DocumentDate, double? Amount, string? Currency,
     string? AmountDirection, string? DueDate, string? Action, string? Summary, int PageCount,
-    IReadOnlyList<Flag> Flags, string CreatedAt, string? Snippet);
+    IReadOnlyDictionary<int, int> PageTurns, IReadOnlyList<Flag> Flags, string CreatedAt, string? Snippet);
 
 public record DocumentDetail(
     long Id, string? Title, string OriginalName, string Status, string? Error, string State, string? Kind,
     NamedRef? Correspondent, CategoryRef? Category, string? DocumentDate, double? Amount, string? Currency,
     string? AmountDirection, string? DueDate, string? Action, string? Summary, int PageCount,
-    IReadOnlyList<Flag> Flags, string CreatedAt, string? Snippet,
+    IReadOnlyDictionary<int, int> PageTurns, IReadOnlyList<Flag> Flags, string CreatedAt, string? Snippet,
     string? Recipient, string? Language, string? AmountLabel, IReadOnlyList<Reference> References, string? Notes,
     string? ReadMode, string? ReadModel, string? ReadAt, double? CostUsd, double? CostEur, IReadOnlyList<PageDto> Pages);
 
@@ -78,6 +79,15 @@ public static class DocMapping
         if (string.IsNullOrWhiteSpace(json))
             return [];
         try { return JsonSerializer.Deserialize<List<T>>(json, Json) ?? []; }
+        catch (JsonException) { return []; }
+    }
+
+    /// <summary>Degrees clockwise by page number, for the pages that are turned; the others are upright.</summary>
+    public static Dictionary<int, int> ParseTurns(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json))
+            return [];
+        try { return JsonSerializer.Deserialize<Dictionary<int, int>>(json, Json) ?? []; }
         catch (JsonException) { return []; }
     }
 
@@ -102,7 +112,7 @@ public static class DocMapping
         d.CorrespondentId is { } c ? new NamedRef(c, d.CorrespondentName ?? "") : null,
         d.CategoryId is { } k ? new CategoryRef(k, d.CategoryName ?? "", d.CategoryColor) : null,
         d.DocumentDate, d.Amount, d.Currency, d.AmountDirection, d.DueDate, d.Action, d.Summary, d.PageCount,
-        Flags(d), d.CreatedAt, d.Snippet);
+        ParseTurns(d.PageTurns), Flags(d), d.CreatedAt, d.Snippet);
 
     public static DocumentDetail ToDetail(this DocRow d, IReadOnlyList<PageDto> pages, double? costEur)
     {
@@ -110,7 +120,7 @@ public static class DocMapping
         return new(
             s.Id, s.Title, s.OriginalName, s.Status, s.Error, s.State, s.Kind, s.Correspondent, s.Category,
             s.DocumentDate, s.Amount, s.Currency, s.AmountDirection, s.DueDate, s.Action, s.Summary, s.PageCount,
-            s.Flags, s.CreatedAt, s.Snippet,
+            s.PageTurns, s.Flags, s.CreatedAt, s.Snippet,
             d.Recipient, d.Language, d.AmountLabel, ParseList<Reference>(d.ReferencesJson), d.Notes,
             d.ReadMode, d.ReadModel, d.ReadAt, d.CostUsd, d.CostUsd is null ? null : costEur, pages);
     }

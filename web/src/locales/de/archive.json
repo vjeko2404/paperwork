@@ -39,7 +39,7 @@
     "label": "Dokumente",
     "noDate": "Ohne Datum",
     "more": "Mehr laden",
-    "keys": "↑ ↓ oder J K: bewegen · Enter: öffnen · /: suchen"
+    "keys": "↑ ↓ oder J K: bewegen · Enter: öffnen · /: suchen · L oder R: Seite drehen"
   },
   "pane": {
     "label": "Ausgewähltes Dokument",

@@ -34,6 +34,7 @@ export interface Flag {
 
 export type DocStatus = 'queued' | 'processing' | 'ready' | 'failed'
 export type DocState = 'inbox' | 'filed'
+export type TurnDirection = 'left' | 'right'
 export type AmountDirection = 'owe' | 'receive' | 'info'
 
 export interface DocumentSummary {
@@ -55,6 +56,8 @@ export interface DocumentSummary {
   action: string | null
   summary: string | null
   pageCount: number
+  /** Degrees clockwise (90, 180, 270) by page number. Upright pages are not in it. */
+  pageTurns: Partial<Record<number, number>>
   flags: Flag[]
   createdAt: string
   /** Only when searching: plain text with the match wrapped in <mark>…</mark>. */

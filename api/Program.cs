@@ -25,6 +25,7 @@ builder.Services.AddSingleton<SettingsStore>();
 builder.Services.AddSingleton<AuthStore>();
 builder.Services.AddSingleton<ReadQueue>();
 builder.Services.AddSingleton<IngestService>();
+builder.Services.AddSingleton<PageImages>();
 builder.Services.AddSingleton<Reader>();
 builder.Services.AddSingleton<ActivityLog>();
 builder.Services.AddSingleton<UsageStore>();

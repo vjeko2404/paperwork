@@ -111,6 +111,7 @@
     "duplicate_name": "Taj naziv već postoji.",
     "unsupported_file": "Mogu se dodati samo PDF-ovi i fotografije.",
     "too_large": "Ta je datoteka prevelika za prijenos.",
+    "being_read": "Dokument se upravo čita. Stranice možeš okrenuti kad čitanje završi.",
     "no_api_key": "Na poslužitelju nije postavljen API ključ pa se dokumenti još ne mogu čitati.",
     "bad_request": "Zahtjev nije bio ispravan.",
     "network": "Poslužitelj nije dostupan. Provjeri vezu.",

@@ -119,7 +119,7 @@ function DocumentView({ doc }: { doc: DocumentDetail }) {
           aria-label={t('document:tabs.scan')}
           className={cn('bg-sunken px-4 py-5 lg:overflow-y-auto lg:border-r lg:border-line lg:px-6', tab !== 'scan' && 'max-lg:hidden')}
         >
-          <PageImages id={doc.id} pageCount={doc.pageCount} version={version} onSelect={(n) => ready && show('text', n)} />
+          <PageImages doc={doc} version={version} onSelect={(n) => ready && show('text', n)} />
         </section>
 
         <div className="lg:overflow-y-auto">

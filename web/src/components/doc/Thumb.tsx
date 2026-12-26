@@ -5,15 +5,17 @@ import { cn } from '@/lib/cn'
 
 interface ThumbProps {
   id: number
+  /** How the first page is turned: its entry in `pageTurns`. */
+  turn: number | undefined
   /** Changing this (e.g. the status) makes a failed thumbnail try again. */
   version?: string
   className?: string
 }
 
 /** The first page, small. Falls back to a plain sheet while there is no image yet. */
-export function Thumb({ id, version, className }: ThumbProps) {
+export function Thumb({ id, turn = 0, version, className }: ThumbProps) {
   const [failedFor, setFailedFor] = useState<string | null>(null)
-  const key = `${id}:${version ?? ''}`
+  const key = `${id}:${version ?? ''}:${turn}`
   return (
     <span
       className={cn(
@@ -26,7 +28,7 @@ export function Thumb({ id, version, className }: ThumbProps) {
       ) : (
         <img
           key={key}
-          src={documentUrls.pageThumb(id, 1)}
+          src={documentUrls.pageThumb(id, 1, turn)}
           alt=""
           loading="lazy"
           decoding="async"

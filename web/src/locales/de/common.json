@@ -111,6 +111,7 @@
     "duplicate_name": "Diesen Namen gibt es schon.",
     "unsupported_file": "Nur PDFs und Fotos können hinzugefügt werden.",
     "too_large": "Diese Datei ist zu groß zum Hochladen.",
+    "being_read": "Das Dokument wird gerade gelesen. Danach kannst du seine Seiten drehen.",
     "no_api_key": "Auf dem Server ist kein API-Schlüssel hinterlegt, deshalb können Dokumente noch nicht gelesen werden.",
     "bad_request": "Diese Anfrage war ungültig.",
     "network": "Der Server ist nicht erreichbar. Prüfe deine Verbindung.",

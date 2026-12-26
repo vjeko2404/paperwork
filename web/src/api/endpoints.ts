@@ -23,6 +23,7 @@ import type {
   Status,
   TokenScope,
   TotpStatus,
+  TurnDirection,
 } from './types'
 
 export const authApi = {
@@ -48,6 +49,7 @@ export const documentsApi = {
   remove: (id: number) => api.delete(`/documents/${id}`),
   reread: (id: number) => api.post(`/documents/${id}/reread`),
   retry: (id: number) => api.post(`/documents/${id}/retry`),
+  turnPage: (id: number, n: number, direction: TurnDirection) => api.post<DocumentDetail>(`/documents/${id}/pages/${n}/turn`, { direction }),
   /** One request; images in it become the pages of one document. `onProgress` gets the bytes sent. */
   ingest: (files: File[], onProgress?: (sentBytes: number) => void) => {
     const form = new FormData()
@@ -56,11 +58,15 @@ export const documentsApi = {
   },
 }
 
+// The browser keeps page images for a week, so a turned page has to have an address of its own.
+const turned = (turn: number) => (turn ? `?turn=${turn}` : '')
+
 /** URLs for things the browser loads directly (the session cookie authenticates them). */
 export const documentUrls = {
   file: (id: number, download = false) => `/api/documents/${id}/file${download ? '?download=1' : ''}`,
-  pageImage: (id: number, n: number) => `/api/documents/${id}/pages/${n}/image`,
-  pageThumb: (id: number, n: number) => `/api/documents/${id}/pages/${n}/thumb`,
+  /** `turn` is the page's entry in `pageTurns`, or 0. */
+  pageImage: (id: number, n: number, turn: number) => `/api/documents/${id}/pages/${n}/image${turned(turn)}`,
+  pageThumb: (id: number, n: number, turn: number) => `/api/documents/${id}/pages/${n}/thumb${turned(turn)}`,
 }
 
 export const catalogApi = {

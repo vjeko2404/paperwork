@@ -1,6 +1,6 @@
 import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { documentsApi } from '@/api/endpoints'
-import type { DocState, DocumentDetail, DocumentFilter, DocumentPatch, DocumentQuery, DocumentSummary } from '@/api/types'
+import type { DocState, DocumentDetail, DocumentFilter, DocumentPatch, DocumentQuery, DocumentSummary, TurnDirection } from '@/api/types'
 
 const POLL_MS = 2000
 
@@ -90,6 +90,24 @@ export function useDeleteDocument() {
     onSuccess: (_void, id) => {
       qc.removeQueries({ queryKey: ['document', id] })
       invalidateDocuments(qc)
+    },
+  })
+}
+
+/** A quarter turn of one page. Turns go out one after another, so quick presses add up in order. */
+export function useTurnPage(onError: (error: Error) => void) {
+  const qc = useQueryClient()
+  return useMutation({
+    scope: { id: 'turn-page' },
+    mutationFn: ({ id, n, direction }: { id: number; n: number; direction: TurnDirection }) => documentsApi.turnPage(id, n, direction),
+    onSuccess: (doc) => {
+      qc.setQueryData<DocumentDetail>(['document', doc.id], doc)
+      // The lists show the first page as a thumbnail.
+      void qc.invalidateQueries({ queryKey: ['documents'] })
+    },
+    onError: (error, { id }) => {
+      onError(error)
+      void qc.invalidateQueries({ queryKey: ['document', id] })
     },
   })
 }

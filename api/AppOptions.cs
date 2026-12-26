@@ -36,6 +36,8 @@ public class AppOptions
 
     public string DocDir(long id) => Path.Combine(DataDir, "documents", id.ToString());
     public string PdfPath(long id) => Path.Combine(DocDir(id), "original.pdf");
-    public string PagePath(long id, int n) => Path.Combine(DocDir(id), $"p-{n}.jpg");
-    public string ThumbPath(long id, int n) => Path.Combine(DocDir(id), $"t-{n}.jpg");
+    // A turned page has its turn in the file name (p-3-90.jpg), so a file always is what its name says.
+    public string PagePath(long id, int n, int turn = 0) => Path.Combine(DocDir(id), $"p-{n}{Turned(turn)}.jpg");
+    public string ThumbPath(long id, int n, int turn = 0) => Path.Combine(DocDir(id), $"t-{n}{Turned(turn)}.jpg");
+    private static string Turned(int turn) => turn == 0 ? "" : $"-{turn}";
 }

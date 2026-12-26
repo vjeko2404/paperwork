@@ -8,6 +8,7 @@ using Paperwork.Status;
 namespace Paperwork.Endpoints;
 
 public record StateBody(long[]? Ids, string? State);
+public record TurnBody(string? Direction);
 
 public static class DocumentEndpoints
 {
@@ -88,8 +89,29 @@ public static class DocumentEndpoints
                 : Results.File(path, "application/pdf", enableRangeProcessing: true);
         });
 
-        g.MapGet("/{id:long}/pages/{n:int}/image", (long id, int n, AppOptions opt, HttpResponse res) => Image(opt.PagePath(id, n), res));
-        g.MapGet("/{id:long}/pages/{n:int}/thumb", (long id, int n, AppOptions opt, HttpResponse res) => Image(opt.ThumbPath(id, n), res));
+        // `turn` is the turn the caller expects (absent = upright). It makes the address of a turned page a new one.
+        g.MapGet("/{id:long}/pages/{n:int}/image", async (long id, int n, int? turn, DocumentStore docs, AppOptions opt, HttpResponse res) =>
+        {
+            var now = (await docs.PageTurns(id)).GetValueOrDefault(n);
+            return Image(opt.PagePath(id, n, now), now == (turn ?? 0), res);
+        });
+        g.MapGet("/{id:long}/pages/{n:int}/thumb", async (long id, int n, int? turn, DocumentStore docs, AppOptions opt, HttpResponse res) =>
+        {
+            var now = (await docs.PageTurns(id)).GetValueOrDefault(n);
+            return Image(opt.ThumbPath(id, n, now), now == (turn ?? 0), res);
+        });
+
+        // A quarter turn of one page as it is shown and as "Read again" sees it. The PDF is not touched, and nothing is read.
+        g.MapPost("/{id:long}/pages/{n:int}/turn", async (long id, int n, TurnBody body, PageImages images, DocumentStore docs, UsageStore usage) =>
+        {
+            await images.Turn(id, n, body.Direction switch
+            {
+                "left" => -90,
+                "right" => 90,
+                _ => throw ApiException.Bad("direction must be left or right"),
+            });
+            return await Detail(docs, usage, id);
+        });
     }
 
     private static async Task<DocumentDetail> Detail(DocumentStore docs, UsageStore usage, long id)
@@ -109,12 +131,13 @@ public static class DocumentEndpoints
         return Results.Accepted();
     }
 
-    private static IResult Image(string path, HttpResponse res)
+    private static IResult Image(string path, bool asExpected, HttpResponse res)
     {
         if (!File.Exists(path))
             throw ApiException.NotFound();
-        // Page images never change once rendered.
-        res.Headers.CacheControl = "private, max-age=604800";
+        // What an address stands for never changes, so it can be kept. A page that has been turned since
+        // the caller last looked is shown as it is now, but must not be remembered under the old address.
+        res.Headers.CacheControl = asExpected ? "private, max-age=604800" : "no-store";
         return Results.File(path, "image/jpeg");
     }
 }

@@ -39,7 +39,7 @@
     "label": "Documents",
     "noDate": "No date",
     "more": "Load more",
-    "keys": "↑ ↓ or J K to move · Enter to open · / to search"
+    "keys": "↑ ↓ or J K to move · Enter to open · / to search · L or R to rotate the page"
   },
   "pane": {
     "label": "Selected document",

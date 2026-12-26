@@ -259,6 +259,22 @@ public class DocumentStore(Db db)
         await c.ExecuteAsync("UPDATE documents SET page_count = @pageCount WHERE id = @id", new { id, pageCount });
     }
 
+    public async Task<Dictionary<int, int>> PageTurns(long id)
+    {
+        using var c = db.Open();
+        return DocMapping.ParseTurns(await c.ExecuteScalarAsync<string?>("SELECT page_turns FROM documents WHERE id = @id", new { id }));
+    }
+
+    /// <summary>Stores which pages are turned. False when the document is being read (or gone): the
+    /// condition is part of the update, so a page cannot turn under a reading that has just begun.</summary>
+    public async Task<bool> SavePageTurns(long id, IReadOnlyDictionary<int, int> turns)
+    {
+        using var c = db.Open();
+        return await c.ExecuteAsync(
+            "UPDATE documents SET page_turns = @json, updated_at = @now WHERE id = @id AND status IN ('ready', 'failed')",
+            new { id, json = turns.Count == 0 ? null : JsonSerializer.Serialize(turns, DocMapping.Json), now = Db.Now() }) > 0;
+    }
+
     /// <summary>Queues a document for another run with the given model setting ("reading" or "reread").</summary>
     public async Task<bool> Requeue(long id, string readWith)
     {

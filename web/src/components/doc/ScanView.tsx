@@ -2,7 +2,9 @@ import { useEffect, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes
 import { useTranslation } from 'react-i18next'
 import { Maximize2, Minimize2, Minus, Plus } from 'lucide-react'
 import { documentUrls } from '@/api/endpoints'
+import type { DocumentSummary } from '@/api/types'
 import { cn } from '@/lib/cn'
+import { TurnButtons, useTurning } from './turning'
 
 // The first step fits the page to the width it is given.
 const ZOOMS = [1, 1.25, 1.5, 2, 3]
@@ -29,6 +31,8 @@ interface ScanPageProps {
   id: number
   n: number
   total: number
+  /** Degrees clockwise. */
+  turn: number
   /** Fetch the full page. Until then the thumbnail stands in. */
   load: boolean
 }
@@ -37,7 +41,7 @@ interface ScanPageProps {
  * One page. The thumbnail (a few kilobytes, usually cached) gives the sheet its shape at once;
  * the full image, 2576 px on its long edge, is laid over it when it has arrived.
  */
-function ScanPage({ id, n, total, load }: ScanPageProps) {
+function ScanPage({ id, n, total, turn, load }: ScanPageProps) {
   const { t } = useTranslation()
   const [sharp, setSharp] = useState(false)
   const [noThumb, setNoThumb] = useState(false)
@@ -46,7 +50,7 @@ function ScanPage({ id, n, total, load }: ScanPageProps) {
     <div className="relative overflow-hidden rounded-md border border-line bg-surface shadow-sheet">
       {!noThumb && (
         <img
-          src={documentUrls.pageThumb(id, n)}
+          src={documentUrls.pageThumb(id, n, turn)}
           alt=""
           draggable={false}
           loading={lazy}
@@ -58,7 +62,7 @@ function ScanPage({ id, n, total, load }: ScanPageProps) {
       )}
       {(load || noThumb) && (
         <img
-          src={documentUrls.pageImage(id, n)}
+          src={documentUrls.pageImage(id, n, turn)}
           alt={t('document:pages.imageAlt', { n, total })}
           draggable={false}
           loading={lazy}
@@ -74,8 +78,7 @@ function ScanPage({ id, n, total, load }: ScanPageProps) {
 }
 
 interface ScanViewProps {
-  id: number
-  pageCount: number
+  doc: DocumentSummary
   /** Changes when the document is read again, so pages are fetched anew if they changed. */
   version: string
   /** False while the selection is still moving through the list: full pages wait until it rests. */
@@ -84,15 +87,18 @@ interface ScanViewProps {
 
 /**
  * The scan of a document, for looking at rather than working in: every page stacked, with a
- * small toolbar to enlarge it and to give it the whole window. Enlarged, the page is dragged
+ * small toolbar to turn the page in view, to enlarge the scan and to give it the whole window. Enlarged, the page is dragged
  * about with the mouse. The zoom is kept from one document to the next.
  */
-export function ScanView({ id, pageCount, version, settled }: ScanViewProps) {
+export function ScanView({ doc, version, settled }: ScanViewProps) {
+  const { id, pageCount } = doc
   const { t } = useTranslation()
   const [step, setStep] = useState(0)
   const [full, setFull] = useState(false)
   const root = useRef<HTMLDivElement>(null)
   const across = useRef<HTMLDivElement>(null)
+  const list = useRef<HTMLOListElement>(null)
+  const { page, turn, disabled, turning } = useTurning(doc, list)
   const drag = useRef<{ x: number; y: number; left: number; top: number; down: Element | null } | null>(null)
   const zoom = ZOOMS[step]
   const pages = Array.from({ length: pageCount }, (_, i) => i + 1)
@@ -123,6 +129,7 @@ export function ScanView({ id, pageCount, version, settled }: ScanViewProps) {
 
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
     if (zoom === 1 || e.button !== 0 || e.pointerType !== 'mouse') return
+    if (e.target instanceof Element && e.target.closest('button')) return // capturing the pointer would swallow the click
     const el = e.currentTarget
     el.setPointerCapture(e.pointerId)
     const scroller = upDown()
@@ -152,6 +159,13 @@ export function ScanView({ id, pageCount, version, settled }: ScanViewProps) {
         aria-label={t('archive:scan.toolbar')}
         className="sticky top-2 z-10 ml-auto mr-2 mt-2 flex w-fit items-center gap-0.5 rounded-xl border border-line bg-surface/95 p-1 shadow-sheet backdrop-blur"
       >
+        {pageCount > 1 && (
+          <span title={t('document:pages.pageOf', { n: page, total: pageCount })} className="tabular px-2 text-xs font-semibold text-ink-soft">
+            {page} / {pageCount}
+          </span>
+        )}
+        <TurnButtons n={page} disabled={disabled} onTurn={turn} keys />
+        <span aria-hidden className="mx-1 h-4 w-px bg-line-strong" />
         <ToolButton label={t('archive:scan.zoomOut')} disabled={step === 0} onClick={() => setStep(step - 1)}>
           <Minus aria-hidden className="size-4" />
         </ToolButton>
@@ -186,12 +200,17 @@ export function ScanView({ id, pageCount, version, settled }: ScanViewProps) {
         onPointerCancel={endDrag}
         className={cn('overflow-x-auto px-4 pb-5 pt-2 lg:px-5', zoom > 1 && 'cursor-grab select-none active:cursor-grabbing')}
       >
-        <ol className="mx-auto flex flex-col gap-4" style={{ width: `${zoom * 100}%`, maxWidth: `${(full ? 64 : 48) * zoom}rem` }}>
+        <ol ref={list} className="mx-auto flex flex-col gap-4" style={{ width: `${zoom * 100}%`, maxWidth: `${(full ? 64 : 48) * zoom}rem` }}>
           {pages.map((n) => (
-            <li key={`${id}:${version}:${n}`} id={`pane-page-${n}`} className="scroll-mt-14">
-              <ScanPage id={id} n={n} total={pageCount} load={settled} />
+            <li key={`${id}:${version}:${n}`} id={`pane-page-${n}`} data-page={n} className="scroll-mt-14">
+              <div aria-busy={turning === n} className={cn('transition-opacity', turning === n && 'opacity-60')}>
+                <ScanPage key={doc.pageTurns[n] ?? 0} id={id} n={n} total={pageCount} turn={doc.pageTurns[n] ?? 0} load={settled} />
+              </div>
               {pageCount > 1 && (
-                <p className="tabular mt-1.5 text-center text-xs text-ink-soft">{t('document:pages.pageOf', { n, total: pageCount })}</p>
+                <div className="mt-1 flex items-center justify-center gap-1">
+                  <p className={cn('tabular text-xs text-ink-soft', n === page && 'font-semibold')}>{t('document:pages.pageOf', { n, total: pageCount })}</p>
+                  <TurnButtons n={n} disabled={disabled} onTurn={turn} keys={n === page} className="hover:bg-surface" />
+                </div>
               )}
             </li>
           ))}

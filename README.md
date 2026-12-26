@@ -79,6 +79,12 @@ A file that was already added is recognised and not stored twice.
 flag or your own eye says the first reading is off, or when you want a digital PDF as formatted
 Markdown. It replaces what the first reading found; your notes stay.
 
+A page that lies on its side or upside down can be **rotated**: with the two buttons at the page, or
+with the keys L and R for the page in view. The turn is kept for each page, and *Read again* sees the
+page as you turned it. Rotating reads nothing and costs nothing by itself, the PDF stays exactly as
+it arrived (so *Download PDF* gives the page unturned), and it has to wait while a document is being
+read.
+
 Both models are settings (Settings → Reading, with current prices). The defaults are
 `google/gemini-4-hydrogen` for reading and `openai/gpt-6.2-sol` for reading again; measured on a
 set of 28 real documents that is about 1.3 cents per scanned page. Changing a model there is all
@@ -177,6 +183,7 @@ Errors are `{ "error": code, "message": text }`.
 | `POST /api/documents/{id}/reread` · `/retry` | Read again with the second model; retry a failed reading |
 | `POST /api/documents/state` | File or un-file several documents |
 | `GET /api/documents/{id}/file` · `/pages/{n}/image` · `/pages/{n}/thumb` | The PDF and the page images |
+| `POST /api/documents/{id}/pages/{n}/turn` | Rotate one page by a quarter: `{"direction": "left"}` or `"right"`. The turns are in `pageTurns` (degrees clockwise by page number); add `?turn=90` to the image address of a turned page, so caches keep it apart |
 | `/api/categories`, `/api/correspondents` | The categories and senders, each with `count` (all its documents) and `filed` (those in the archive) |
 | `GET /api/facets` | Counts for the navigation, and the kinds and years in use |
 | `GET /api/documents/facets` | The filter choices for a list (years, kinds, categories, senders), each with the number of documents it leads to. Takes the same filters as `GET /api/documents` |

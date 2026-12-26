@@ -43,8 +43,8 @@ interface ArchivePaneProps {
 
 /**
  * The document beside the list: what it says and what it looks like, for going through many in a
- * row. It only shows. Correcting, filing and deleting stay on the document's own page, one
- * click (or Enter) away.
+ * row. It only shows, and turns a page that lies wrong. Correcting, filing and deleting stay on
+ * the document's own page, one click (or Enter) away.
  */
 export function ArchivePane({ id, summary, position, onPrevious, onNext }: ArchivePaneProps) {
   const { t } = useTranslation()
@@ -182,7 +182,7 @@ export function ArchivePane({ id, summary, position, onPrevious, onNext }: Archi
                 <Loading label={t('common:loading')} />
               )
             ) : (
-              doc.pageCount > 0 && <ScanView id={id} pageCount={doc.pageCount} version={doc.status} settled={settled} />
+              doc.pageCount > 0 && <ScanView doc={doc} version={doc.status} settled={settled} />
             )}
           </div>
         )}

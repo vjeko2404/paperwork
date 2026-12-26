@@ -31,7 +31,7 @@ export function InboxRow({ doc, onFile, onRetry, pending }: InboxRowProps) {
     return (
       <li className={cn(ROW, 'items-start sm:items-center')}>
         <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
-          <Thumb id={doc.id} version={doc.status} className="w-12 shrink-0 opacity-70" />
+          <Thumb id={doc.id} turn={doc.pageTurns[1]} version={doc.status} className="w-12 shrink-0 opacity-70" />
           <div className="min-w-0">
             <p className="truncate font-medium">{doc.originalName}</p>
             <p role="status" className="mt-1 flex items-center gap-2 text-sm text-ink-soft">
@@ -49,7 +49,7 @@ export function InboxRow({ doc, onFile, onRetry, pending }: InboxRowProps) {
       <li className={ROW}>
         <div className="flex min-w-0 flex-1 gap-3 sm:gap-4">
           <Link to={href} tabIndex={-1} aria-hidden className="shrink-0">
-            <Thumb id={doc.id} version={doc.status} className="w-12" />
+            <Thumb id={doc.id} turn={doc.pageTurns[1]} version={doc.status} className="w-12" />
           </Link>
           <div className="min-w-0">
             <Link to={href} className="font-medium hover:underline">
@@ -76,7 +76,7 @@ export function InboxRow({ doc, onFile, onRetry, pending }: InboxRowProps) {
     <li className={ROW}>
       <div className="flex min-w-0 flex-1 gap-3 sm:gap-4">
         <Link to={href} tabIndex={-1} aria-hidden className="shrink-0">
-          <Thumb id={doc.id} className="w-14 sm:w-16" />
+          <Thumb id={doc.id} turn={doc.pageTurns[1]} className="w-14 sm:w-16" />
         </Link>
         <div className="min-w-0 flex-1">
           <Link to={href} className="font-serif text-lg font-semibold leading-snug hover:underline">

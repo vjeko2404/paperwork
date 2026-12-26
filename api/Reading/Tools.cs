@@ -70,6 +70,40 @@ public static class Tools
         Renumber(dir, "thumb", "t");
     }
 
+    /// <summary>Renders one page like RenderPages does, turned clockwise by 0, 90, 180 or 270 degrees.
+    /// It always starts from the PDF: turning the finished JPEG again and again would wear it down,
+    /// and back at 0 the page is exactly the first rendering.</summary>
+    public static async Task RenderPage(string pdf, int n, int turn, string page, string thumb, CancellationToken ct)
+    {
+        await RenderOne(pdf, n, turn, ["-scale-to", PageLongEdge.ToString()], 85, page, ct);
+        // The thumbnail is 400 px wide as it is shown, which on its side is the height it is rendered at.
+        await RenderOne(pdf, n, turn, turn % 180 == 0 ? ["-scale-to-x", "400", "-scale-to-y", "-1"] : ["-scale-to-x", "-1", "-scale-to-y", "400"], 80, thumb, ct);
+    }
+
+    private static async Task RenderOne(string pdf, int n, int turn, string[] scale, int quality, string target, CancellationToken ct)
+    {
+        var part = Path.Combine(Path.GetDirectoryName(target)!, "turning-" + Guid.NewGuid().ToString("N"));
+        string[] one = ["-f", n.ToString(), "-l", n.ToString(), "-singlefile", .. scale, pdf, part];
+        try
+        {
+            if (turn == 0)
+            {
+                await Run("pdftoppm", ["-jpeg", "-jpegopt", $"quality={quality}", .. one], ct);
+            }
+            else
+            {
+                await Run("pdftoppm", one, ct); // uncompressed, so the page is compressed once and not twice
+                await Magick([part + ".ppm", "-rotate", turn.ToString(), "-quality", quality.ToString(), part + ".jpg"], ct);
+            }
+            File.Move(part + ".jpg", target, overwrite: true);
+        }
+        finally
+        {
+            File.Delete(part + ".ppm");
+            File.Delete(part + ".jpg");
+        }
+    }
+
     /// <summary>pdftoppm zero-pads page numbers to the width of the page count (render-03.jpg); we want p-3.jpg.</summary>
     private static void Renumber(string dir, string from, string to)
     {
@@ -89,9 +123,11 @@ public static class Tools
     }
 
     /// <summary>Photo to upright JPEG at reading size. Handles phone formats (HEIC, PNG) and EXIF rotation.</summary>
-    public static async Task NormalizeImage(string src, string dstJpg, CancellationToken ct)
+    public static Task NormalizeImage(string src, string dstJpg, CancellationToken ct) =>
+        Magick([src + "[0]", "-auto-orient", "-strip", "-resize", $"{PageLongEdge}x{PageLongEdge}>", "-quality", "88", dstJpg], ct);
+
+    private static async Task Magick(string[] args, CancellationToken ct)
     {
-        string[] args = [src + "[0]", "-auto-orient", "-strip", "-resize", $"{PageLongEdge}x{PageLongEdge}>", "-quality", "88", dstJpg];
         try
         {
             await Run("magick", args, ct, 120); // ImageMagick 7
